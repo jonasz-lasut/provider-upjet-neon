@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version string to use while publishing the package (e.g. v0.1.0-rc.5)"
+        description: "Version string to use while publishing the package (e.g. v0.1.0-beta.5)"
         required: true
       go-version:
         description: 'Go version to use if building needs to be done'

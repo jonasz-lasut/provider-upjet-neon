@@ -41,7 +41,7 @@ kind: Provider
 metadata:
   name: provider-upjet-neon
 spec:
-  package: ghcr.io/jonasz-lasut/provider-upjet-neon:v0.1.0-rc.5
+  package: ghcr.io/jonasz-lasut/provider-upjet-neon:v0.1.0-beta.5
 ```
 
 Create a Secret that holds a Neon API key and a ProviderConfig that reads it:

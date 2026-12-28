@@ -7,15 +7,14 @@ it was generated from.
 | Neon Terraform provider | provider-upjet-neon | Cut from           |
 |-------------------------|---------------------|--------------------|
 | stable `0.Y.0`          | stable `v0.x.0`     | the stable release |
-| beta `0.(Y+1).0-beta.Z` | `v0.(x+1).0-rc.Z`   | `main`             |
+| beta `0.(Y+1).0-beta.Z` | `v0.(x+1).0-beta.Z` | `main`             |
 
 A stable provider release `v0.x.0` is cut against a stable upstream release
 `0.Y.0`. After it, `main` moves to the betas of the next upstream release, and
-each beta gets a release candidate of the next provider version. The number of
-the release candidate is the number of the upstream beta.
+each beta gets a beta of the next provider version with the same beta number.
 
 The upstream provider has published betas only so far. `main` is generated
-from `0.19.0-beta.5`, so its package is `v0.1.0-rc.5`, and `v0.1.0` follows
+from `0.19.0-beta.5`, so its package is `v0.1.0-beta.5`, and `v0.1.0` follows
 upstream `0.19.0`.
 
 ## Moving to another upstream version

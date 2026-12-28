@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version string to use while attesting and signing the package (e.g. v0.1.0-rc.5)"
+        description: "Version string to use while attesting and signing the package (e.g. v0.1.0-beta.5)"
         required: true
 
 permissions:
