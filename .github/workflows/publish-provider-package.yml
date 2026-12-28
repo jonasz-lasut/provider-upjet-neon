@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+name: Publish Provider Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version string to use while publishing the package (e.g. v0.1.0-rc.5)"
+        required: true
+      go-version:
+        description: 'Go version to use if building needs to be done'
+        default: '1.27.5'
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+  packages: write
+  attestations: write
+
+jobs:
+  publish-provider-package:
+    uses: crossplane-contrib/provider-workflows/.github/workflows/publish-provider-non-family.yml@d8bb2978c8987635b2fddb5bd9c2868bd14117b0 # main
+    with:
+      repository: provider-upjet-neon
+      version: ${{ github.event.inputs.version }}
+      go-version: ${{ github.event.inputs.go-version }}
+      mirror: false
+      cleanup-disk: true
+      registry_org: jonasz-lasut
+    secrets:
+      GHCR_PAT: ${{ secrets.GITHUB_TOKEN }}

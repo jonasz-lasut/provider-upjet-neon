@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+name: Supply Chain
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version string to use while attesting and signing the package (e.g. v0.1.0-rc.5)"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+  packages: write
+  attestations: write
+
+jobs:
+  sign-artifacts:
+    runs-on: ubuntu-26.04
+    env:
+      GHCR_IMAGE: ghcr.io/jonasz-lasut/provider-upjet-neon
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: false
+
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: all
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Install Syft
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        id: syft-install
+
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sign GHCR Image
+        run: cosign sign --yes ${{ env.GHCR_IMAGE }}:${{ github.event.inputs.version }}
+
+      - name: Generate GHCR SBOM
+        run: ${{ steps.syft-install.outputs.cmd }} ${{ env.GHCR_IMAGE }}:${{ github.event.inputs.version }} -o spdx-json=ghcr-sbom.spdx.json
+
+      - name: Attest SBOM to GHCR Image
+        run: cosign attest --yes --predicate ghcr-sbom.spdx.json --type spdxjson ${{ env.GHCR_IMAGE }}:${{ github.event.inputs.version }}
+
+      - name: Resolve GHCR Image Digest
+        id: ghcr-digest
+        run: |
+          DIGEST=$(docker buildx imagetools inspect ${{ env.GHCR_IMAGE }}:${{ github.event.inputs.version }} | awk '/^Digest:/{print $2}')
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+
+      - name: Attest SLSA Provenance to GHCR Image
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.GHCR_IMAGE }}
+          subject-digest: ${{ steps.ghcr-digest.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
