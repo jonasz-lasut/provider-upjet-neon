@@ -15,3 +15,7 @@ cover.out
 
 # generated superpowers design specs
 docs/superpowers/
+
+# local uptest credentials and data source
+/uptest.json
+/uptest-data.ini
