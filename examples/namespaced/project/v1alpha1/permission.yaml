@@ -1,0 +1,17 @@
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Permission
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1alpha1/permission
+    upjet.upbound.io/manual-intervention: "needs the email address of another Neon user"
+  labels:
+    testing.upbound.io/example-name: project-v1alpha1-permission
+  name: example-permission
+  namespace: crossplane-system
+spec:
+  forProvider:
+    grantee: user@example.com
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

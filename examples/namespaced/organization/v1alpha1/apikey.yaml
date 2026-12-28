@@ -1,0 +1,17 @@
+apiVersion: organization.neon.m.crossplane.io/v1alpha1
+kind: APIKey
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1alpha1/apikey
+  labels:
+    testing.upbound.io/example-name: organization-v1alpha1-apikey
+  name: example-org-api-key
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-org-api-key
+    orgId: ${data.neon_org_id}
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

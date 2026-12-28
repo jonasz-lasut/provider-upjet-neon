@@ -1,0 +1,28 @@
+apiVersion: storage.neon.crossplane.io/v1alpha1
+kind: Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/bucket
+  labels:
+    testing.upbound.io/example-name: storage-v1alpha1-bucket
+  name: example-bucket
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: storage-v1alpha1-bucket
+    name: example-bucket
+    projectId: ${data.neon_project_id}
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/bucket
+  labels:
+    testing.upbound.io/example-name: storage-v1alpha1-bucket
+  name: example-bucket-branch
+spec:
+  forProvider:
+    name: example-bucket-branch
+    projectId: ${data.neon_project_id}

@@ -20,7 +20,9 @@ import (
 	diffv1alpha1 "github.com/crossplane/upjet/v2/proto/diff/v1alpha1"
 	"github.com/google/go-cmp/cmp"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/structpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -280,6 +282,13 @@ func TestDiffServerPlan(t *testing.T) {
 
 var documentSeparator = regexp.MustCompile(`(?m)^---\s*$`)
 
+// plansThatCallNeon lists the kinds, as "<group>/<kind>", whose upstream plan
+// modifier calls the Neon API with the configured arguments. The diff server
+// blocks the request, so it can't plan them.
+var plansThatCallNeon = map[string]bool{
+	"project/MemberRole": true,
+}
+
 // TestExamplesPlanAsCreate plans every managed resource in examples/ as a
 // resource that doesn't exist yet.
 func TestExamplesPlanAsCreate(t *testing.T) {
@@ -305,9 +314,16 @@ func TestExamplesPlanAsCreate(t *testing.T) {
 			if !strings.HasSuffix(u.GroupVersionKind().Group, "crossplane.io") {
 				continue
 			}
-			name := fmt.Sprintf("%s/%s/%d", scope, strings.TrimSuffix(filepath.Base(file), ".yaml"), i)
+			group, _, _ := strings.Cut(u.GroupVersionKind().Group, ".")
+			name := fmt.Sprintf("%s/%s/%s/%d", scope, group, strings.TrimSuffix(filepath.Base(file), ".yaml"), i)
 			t.Run(name, func(t *testing.T) {
 				response, err := h.plan(t, document, "")
+				if plansThatCallNeon[group+"/"+u.GetKind()] {
+					if diff := cmp.Diff(codes.FailedPrecondition.String(), status.Code(err).String()); diff != "" {
+						t.Errorf("unexpected status code, -want +got:\n%s", diff)
+					}
+					return
+				}
 				if err != nil {
 					t.Fatalf("cannot plan: %v", err)
 				}

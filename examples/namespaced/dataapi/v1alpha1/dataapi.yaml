@@ -1,0 +1,56 @@
+apiVersion: dataapi.neon.m.crossplane.io/v1alpha1
+kind: DataAPI
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/dataapi
+  labels:
+    testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+  name: example-data-api
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+    databaseName: neondb
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/dataapi
+  labels:
+    testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+  name: example-dataapi-endpoint
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+    projectId: ${data.neon_project_id}
+    type: read_write
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/dataapi
+  labels:
+    testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+  name: example-dataapi-branch
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-dataapi-branch
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

@@ -1,0 +1,59 @@
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: TrustedDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/trusteddomain
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-trusteddomain
+  name: example-trusted-domain
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-trusteddomain
+    domain: https://app.example.com
+    projectId: ${data.neon_project_id}
+---
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: Auth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/trusteddomain
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-trusteddomain
+  name: example-trusteddomain-auth
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-trusteddomain
+    projectId: ${data.neon_project_id}
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/trusteddomain
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-trusteddomain
+  name: example-trusteddomain-endpoint
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-trusteddomain
+    projectId: ${data.neon_project_id}
+    type: read_write
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/trusteddomain
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-trusteddomain
+  name: example-trusteddomain-branch
+spec:
+  forProvider:
+    name: example-trusteddomain-branch
+    projectId: ${data.neon_project_id}

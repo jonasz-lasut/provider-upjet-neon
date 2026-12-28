@@ -1,0 +1,99 @@
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: OAuthClient
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+  name: example-oauth-client
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+    name: example-oauth-client
+    projectId: ${data.neon_project_id}
+    redirectUris:
+    - https://app.example.com/callback
+    resources:
+    - https://api.example.com
+    type: public
+---
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: OAuthServer
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+  name: example-oauthclient-server
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+    consentPage: https://app.example.com/consent
+    loginPage: https://app.example.com/login
+    projectId: ${data.neon_project_id}
+    resources:
+    - https://api.example.com
+---
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: TrustedDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+  name: example-oauthclient-domain
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+    domain: https://app.example.com
+    projectId: ${data.neon_project_id}
+---
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: Auth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+  name: example-oauthclient-auth
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+    projectId: ${data.neon_project_id}
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+  name: example-oauthclient-endpoint
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+    projectId: ${data.neon_project_id}
+    type: read_write
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthclient
+  name: example-oauthclient-branch
+spec:
+  forProvider:
+    name: example-oauthclient-branch
+    projectId: ${data.neon_project_id}

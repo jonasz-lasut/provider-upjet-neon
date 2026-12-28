@@ -1,0 +1,31 @@
+apiVersion: dataapi.neon.crossplane.io/v1alpha1
+kind: JWKSURL
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/jwksurl
+  labels:
+    testing.upbound.io/example-name: dataapi-v1alpha1-jwksurl
+  name: example-jwks-url
+spec:
+  forProvider:
+    branchId: ${data.neon_branch_id}
+    jwksUrl: https://www.googleapis.com/oauth2/v3/certs
+    projectId: ${data.neon_project_id}
+    providerName: Google
+    roleNamesSelector:
+      matchLabels:
+        testing.upbound.io/example-name: dataapi-v1alpha1-jwksurl
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/jwksurl
+  labels:
+    testing.upbound.io/example-name: dataapi-v1alpha1-jwksurl
+  name: examplejwksrole
+spec:
+  forProvider:
+    branchId: ${data.neon_branch_id}
+    name: examplejwksrole
+    projectId: ${data.neon_project_id}
