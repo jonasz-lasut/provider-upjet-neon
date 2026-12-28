@@ -3,12 +3,11 @@ kind: MemberRole
 metadata:
   annotations:
     meta.upbound.io/example-id: organization/v1alpha1/memberrole
-    upjet.upbound.io/manual-intervention: "changes the role of a member of the organization and needs that member's ID"
   labels:
     testing.upbound.io/example-name: organization-v1alpha1-memberrole
   name: example-member-role
 spec:
   forProvider:
-    memberId: "00000000-0000-0000-0000-000000000000"
+    memberId: ${data.neon_member_id}
     orgId: ${data.neon_org_id}
-    role: member
+    role: viewer

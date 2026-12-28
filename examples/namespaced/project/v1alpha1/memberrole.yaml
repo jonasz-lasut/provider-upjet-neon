@@ -3,14 +3,13 @@ kind: MemberRole
 metadata:
   annotations:
     meta.upbound.io/example-id: project/v1alpha1/memberrole
-    upjet.upbound.io/manual-intervention: "needs the ID of another member of the organization"
   labels:
     testing.upbound.io/example-name: project-v1alpha1-memberrole
   name: example-member-role
   namespace: crossplane-system
 spec:
   forProvider:
-    memberId: "00000000-0000-0000-0000-000000000000"
+    memberId: ${data.neon_member_id}
     projectId: ${data.neon_project_id}
     role: editor
   providerConfigRef:
