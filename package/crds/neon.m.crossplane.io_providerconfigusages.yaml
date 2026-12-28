@@ -4,14 +4,14 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.23.0
-  name: providerconfigusages.template.m.upbound.io
+  name: providerconfigusages.neon.m.crossplane.io
 spec:
-  group: template.m.upbound.io
+  group: neon.m.crossplane.io
   names:
     categories:
     - crossplane
     - provider
-    - template
+    - neon
     kind: ProviderConfigUsage
     listKind: ProviderConfigUsageList
     plural: providerconfigusages

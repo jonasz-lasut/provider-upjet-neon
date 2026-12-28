@@ -9,15 +9,15 @@ import (
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 
-	"github.com/upbound/provider-template/config/namespaced"
-	"github.com/upbound/provider-template/config/templates"
+	"github.com/jonasz-lasut/provider-neon/config/namespaced"
+	"github.com/jonasz-lasut/provider-neon/config/templates"
 )
 
 // GetProviderNamespaced returns the namespaced provider configuration.
 func GetProviderNamespaced(_ context.Context) (*ujconfig.Provider, error) {
 	pc := ujconfig.NewProvider(
 		[]byte(providerSchema), resourcePrefix, modulePath, []byte(providerMetadata),
-		ujconfig.WithRootGroup("template.m.upbound.io"),
+		ujconfig.WithRootGroup("neon.m.crossplane.io"),
 		ujconfig.WithIncludeList([]string{}),
 		ujconfig.WithControllerTemplate(templates.ControllerTemplate),
 		ujconfig.WithTerraformProvider(sdkProvider()),

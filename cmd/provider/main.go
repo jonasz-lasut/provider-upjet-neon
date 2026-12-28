@@ -44,14 +44,14 @@ import (
 	"github.com/crossplane/crossplane-runtime/v2/pkg/statemetrics"
 	tjcontroller "github.com/crossplane/upjet/v2/pkg/controller"
 
-	clusterapis "github.com/upbound/provider-template/apis/cluster"
-	namespacedapis "github.com/upbound/provider-template/apis/namespaced"
-	"github.com/upbound/provider-template/config"
-	"github.com/upbound/provider-template/internal/clients"
-	clustercontroller "github.com/upbound/provider-template/internal/controller/cluster"
-	namespacedcontroller "github.com/upbound/provider-template/internal/controller/namespaced"
-	"github.com/upbound/provider-template/internal/features"
-	"github.com/upbound/provider-template/internal/version"
+	clusterapis "github.com/jonasz-lasut/provider-neon/apis/cluster"
+	namespacedapis "github.com/jonasz-lasut/provider-neon/apis/namespaced"
+	"github.com/jonasz-lasut/provider-neon/config"
+	"github.com/jonasz-lasut/provider-neon/internal/clients"
+	clustercontroller "github.com/jonasz-lasut/provider-neon/internal/controller/cluster"
+	namespacedcontroller "github.com/jonasz-lasut/provider-neon/internal/controller/namespaced"
+	"github.com/jonasz-lasut/provider-neon/internal/features"
+	"github.com/jonasz-lasut/provider-neon/internal/version"
 )
 
 const (
@@ -64,7 +64,7 @@ const (
 //nolint:gocyclo // main wires up flags, scheme, manager, and controllers in one place; the crossplane-runtime v2.4.0 secret-cache flag pushed this over the default threshold.
 func main() {
 	var (
-		app                     = kingpin.New(filepath.Base(os.Args[0]), "Terraform based Crossplane provider for Template").DefaultEnvars()
+		app                     = kingpin.New(filepath.Base(os.Args[0]), "Terraform based Crossplane provider for Neon").DefaultEnvars()
 		debug                   = app.Flag("debug", "Run with debug logging.").Short('d').Bool()
 		syncInterval            = app.Flag("sync", "Sync interval controls how often all resources will be double checked for drift.").Short('s').Default("1h").Duration()
 		pollInterval            = app.Flag("poll", "Poll interval controls how often an individual resource should be checked for drift.").Default("10m").Duration()
@@ -94,7 +94,7 @@ func main() {
 	log.Default().SetOutput(io.Discard)
 
 	zl := zap.New(zap.UseDevMode(*debug))
-	log := logging.NewLogrLogger(zl.WithName("provider-template"))
+	log := logging.NewLogrLogger(zl.WithName("provider-neon"))
 	if *debug {
 		// The controller-runtime logger is *very* verbose even at info
 		// level, so we only provide it a real logger in debug mode.
@@ -144,14 +144,14 @@ func main() {
 
 	scheme := runtime.NewScheme()
 	kingpin.FatalIfError(clientgoscheme.AddToScheme(scheme), "Cannot add client-go APIs to scheme")
-	kingpin.FatalIfError(clusterapis.AddToScheme(scheme), "Cannot add cluster-scoped Template APIs to scheme")
-	kingpin.FatalIfError(namespacedapis.AddToScheme(scheme), "Cannot add namespaced Template APIs to scheme")
+	kingpin.FatalIfError(clusterapis.AddToScheme(scheme), "Cannot add cluster-scoped Neon APIs to scheme")
+	kingpin.FatalIfError(namespacedapis.AddToScheme(scheme), "Cannot add namespaced Neon APIs to scheme")
 	kingpin.FatalIfError(apiextensionsv1.AddToScheme(scheme), "Cannot register k8s apiextensions APIs to scheme")
 
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme:           scheme,
 		LeaderElection:   *leaderElection,
-		LeaderElectionID: "crossplane-leader-election-provider-template",
+		LeaderElectionID: "crossplane-leader-election-provider-neon",
 		Cache: cache.Options{
 			SyncPeriod: syncInterval,
 			ByObject: map[client.Object]cache.ByObject{
@@ -245,7 +245,7 @@ func main() {
 		clo := xpcontroller.ChangeLogOptions{
 			ChangeLogger: managed.NewGRPCChangeLogger(
 				changelogsv1alpha1.NewChangeLogServiceClient(conn),
-				managed.WithProviderVersion(fmt.Sprintf("provider-template:%s", version.Version))),
+				managed.WithProviderVersion(fmt.Sprintf("provider-neon:%s", version.Version))),
 		}
 		clusterOpts.ChangeLogOptions = &clo
 		namespacedOpts.ChangeLogOptions = &clo
@@ -258,19 +258,19 @@ func main() {
 		clusterOpts.Gate = crdGate
 		namespacedOpts.Gate = crdGate
 		kingpin.FatalIfError(customresourcesgate.Setup(mgr, namespacedOpts.Options), "Cannot setup CRD gate")
-		kingpin.FatalIfError(clustercontroller.SetupGated(mgr, clusterOpts), "Cannot setup cluster-scoped Template controllers")
-		kingpin.FatalIfError(namespacedcontroller.SetupGated(mgr, namespacedOpts), "Cannot setup namespaced Template controllers")
+		kingpin.FatalIfError(clustercontroller.SetupGated(mgr, clusterOpts), "Cannot setup cluster-scoped Neon controllers")
+		kingpin.FatalIfError(namespacedcontroller.SetupGated(mgr, namespacedOpts), "Cannot setup namespaced Neon controllers")
 	} else {
 		log.Info("Provider has missing RBAC permissions for watching CRDs, controller SafeStart capability will be disabled")
-		kingpin.FatalIfError(clustercontroller.Setup(mgr, clusterOpts), "Cannot setup cluster-scoped Template controllers")
-		kingpin.FatalIfError(namespacedcontroller.Setup(mgr, namespacedOpts), "Cannot setup namespaced Template controllers")
+		kingpin.FatalIfError(clustercontroller.Setup(mgr, clusterOpts), "Cannot setup cluster-scoped Neon controllers")
+		kingpin.FatalIfError(namespacedcontroller.Setup(mgr, namespacedOpts), "Cannot setup namespaced Neon controllers")
 	}
 
 	// conversion webhooks are registered eagerly on every pod, not gated
 	// behind leader election, whenever a certs dir is configured.
 	if len(*certsDir) > 0 {
-		kingpin.FatalIfError(clustercontroller.SetupWebhookWithManager(mgr), "Cannot setup cluster-scoped Template webhooks")
-		kingpin.FatalIfError(namespacedcontroller.SetupWebhookWithManager(mgr), "Cannot setup namespaced Template webhooks")
+		kingpin.FatalIfError(clustercontroller.SetupWebhookWithManager(mgr), "Cannot setup cluster-scoped Neon webhooks")
+		kingpin.FatalIfError(namespacedcontroller.SetupWebhookWithManager(mgr), "Cannot setup namespaced Neon webhooks")
 	}
 	kingpin.FatalIfError(mgr.Start(ctrl.SetupSignalHandler()), "Cannot start controller manager")
 }

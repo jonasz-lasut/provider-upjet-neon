@@ -10,7 +10,7 @@ import (
 
 // Package type metadata.
 const (
-	Group   = "template.upbound.io"
+	Group   = "neon.crossplane.io"
 	Version = "v1beta1"
 )
 

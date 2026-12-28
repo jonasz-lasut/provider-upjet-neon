@@ -1,4 +1,4 @@
-module github.com/upbound/provider-template
+module github.com/jonasz-lasut/provider-neon
 
 go 1.27.5
 
