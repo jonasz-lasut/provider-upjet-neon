@@ -89,17 +89,27 @@ docs/RELEASING.md             Version scheme and how a package is published
    - `Read` finds the resource by an attribute Neon assigns (`id`,
      `snapshot_id`, `token_id`): use
      `config.FrameworkResourceWithComputedIdentifier(attribute, placeholder)`
-     with a placeholder that has the shape of a real identifier.
+     with a placeholder that has the shape of a real identifier. Neon
+     validates some identifiers before it looks them up: it refuses an OAuth
+     client ID that isn't alphanumeric instead of reporting it as missing.
    - `Read` finds it by required arguments (project, branch, name): use
      `config.IdentifierFromProvider`. The external name is then the composite
      Terraform ID.
+   - Neon has the resource before the provider creates it (every branch has
+     a backup schedule), and the upstream `Read` returns the ID of the state
+     it's given, which is empty on the first read: use
+     `identifierFromParameters(template)` with a template that produces the
+     ID the upstream `Create` sets. The resource is then updated and never
+     created, so the upstream `Update` must do everything `Create` does.
 2. **`config/groups.go`**: add it to `GroupMap` with
    `KnownGroupKind(group, kind)`. Groups are Neon product areas; never name a
    group after API maturity.
 3. **`config/references.go`**: `project_id` and `branch_id` get their
    references on their own. Add any other reference to `resourceReferences`.
    An argument that takes a name needs the `extractName` extractor, because
-   the external name of the referenced resource is a composite ID.
+   the external name of the referenced resource is a composite ID. The
+   extractor reads `status.atProvider`, so the reference resolves only after
+   Neon has the referenced resource.
 
 Then run `make generate` and write the examples for both scopes.
 
@@ -111,11 +121,39 @@ Then run `make generate` and write the examples for both scopes.
   `meta.upbound.io/example-id` with `/` replaced by `-` (e.g.
   `branch-v1alpha1-database`), so files applied together never cross-select.
   A managed resource that sets `spec.forProvider.name` uses the same value as
-  its `metadata.name`. Namespaced examples live in `crossplane-system` and
-  name a `ClusterProviderConfig`. A `Project` sets
-  `orgId: ${data.neon_org_id}`, which uptest fills from its data source. A
-  `Role` or a `Database` on a `Branch` needs a read-write `Endpoint` on that
-  branch in the same file: Neon creates both through the branch's compute.
+  its `metadata.name`, and no two files give the same `metadata.name` to a
+  kind, because uptest applies the files of a run to one cluster. Namespaced
+  examples live in `crossplane-system` and name a `ClusterProviderConfig`.
+- **Example project**: only `project.yaml` creates a `Project`, with
+  `orgId: ${data.neon_org_id}`. An example that needs a project sets
+  `projectId: ${data.neon_project_id}`, the project kept for the tests, and
+  one that needs a branch creates its own `Branch` there. uptest fills the
+  `${data.*}` values from its data source. Two examples set
+  `branchId: ${data.neon_branch_id}`, the default branch of that project,
+  for the reasons below: `snapshot.yaml` and `jwksurl.yaml`.
+- **Neon constraints**: the examples work around five.
+  - Neon creates a `Role` and a `Database` through the branch's compute, and
+    refuses to enable Neon Auth on a branch without a read-write endpoint, so
+    each of them on a `Branch` needs a read-write `Endpoint` on that branch
+    in the same file.
+  - Neon can't enable Neon Auth again on a branch where it was disabled, so
+    every file that needs an `Auth` enables it on a branch of its own.
+  - Neon takes snapshots of root branches only, and a `Branch` always has a
+    parent, so `snapshot.yaml` takes one of the default branch.
+  - A JWKS URL makes Neon create each role it names that is missing, on the
+    branch of the JWKS URL and on the default branch, and Neon keeps the
+    role when the JWKS URL is deleted. No managed resource owns such a role.
+    `jwksurl.yaml` therefore puts the JWKS URL and a `Role` for its role on
+    the default branch.
+  - `Realtime` turns on logical replication for the whole project, and Neon
+    can't turn it off again, so the project kept for the tests has it on.
+- **Manual intervention**: an example that needs setup outside the cluster
+  has `upjet.upbound.io/manual-intervention` on every managed resource, with
+  the reason as its value. uptest skips such a resource.
+- **Write-only attributes**: the upstream provider has none.
+  `config/write_only_test.go` fails when a version bump adds one, which
+  codegen would emit as an ordinary field. The comment on the test says what
+  to do then.
 - **Credentials**: the ProviderConfig secret is a JSON object with one key,
   `api_key`. It's required: without it the upstream provider reads
   `NEON_API_KEY` from the environment of the provider pod.
@@ -127,13 +165,31 @@ Then run `make generate` and write the examples for both scopes.
 
 - `make reviewable` runs generate, lint and the unit tests.
   `cmd/provider/diffserver_test.go` plans every example through the diff
-  server, so a new example is covered once it's in `examples/`.
+  server, so a new example is covered once it's in `examples/`. A kind whose
+  upstream plan calls the Neon API can't be planned offline: list it in
+  `plansThatCallNeon` in that file.
 - `make example-lint` validates the examples against the CRDs.
 - `make uptest` / `make e2e` run examples against the Neon API on a kind
   cluster. `cluster/test/setup.sh` creates the credentials secret from
   `UPTEST_CLOUD_CREDENTIALS` and a default ProviderConfig of each scope.
-  `UPTEST_DATASOURCE_PATH` names a YAML file with `neon_org_id`. In CI that
-  file is the `UPTEST_DATASOURCE` secret. On a pull request, a maintainer
-  comment `/test-examples="examples/cluster/<group>/v1alpha1/<kind>.yaml"`
-  runs the same flow in CI. Run the cluster-scoped examples only: the
-  namespaced ones are copies of them.
+  `UPTEST_DATASOURCE_PATH` names a YAML file with three keys: `neon_org_id`,
+  `neon_project_id` (the project kept for the tests) and `neon_branch_id`
+  (its default branch). For a local run, keep `{"api_key": "<key>"}` in
+  `uptest.json` and the three keys as `key: value` lines in
+  `uptest-data.ini`, both in the repository root. Both files are
+  git-ignored.
+
+  ```sh
+  UPTEST_CLOUD_CREDENTIALS="$(cat uptest.json)" \
+    UPTEST_DATASOURCE_PATH="$PWD/uptest-data.ini" \
+    UPTEST_EXAMPLE_LIST="examples/cluster/branch/v1alpha1/role.yaml" \
+    make e2e
+  ```
+
+  In CI the two are the `UPTEST_CLOUD_CREDENTIALS` and `UPTEST_DATASOURCE`
+  secrets, and a maintainer comment
+  `/test-examples="examples/cluster/<group>/v1alpha1/<kind>.yaml"` on a pull
+  request runs the same flow.
+- Run the cluster-scoped examples only: the namespaced ones are copies of
+  them. Leave out every file that has a `manual-intervention` annotation:
+  uptest skips its resources, and a run with nothing left to apply fails.
