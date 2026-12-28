@@ -16,9 +16,9 @@ import (
 )
 
 const (
-	resourcePrefix = "neon"
-	modulePath     = "github.com/jonasz-lasut/provider-upjet-neon"
-	versionV1Beta1 = "v1beta1"
+	resourcePrefix  = "neon"
+	modulePath      = "github.com/jonasz-lasut/provider-upjet-neon"
+	versionV1Alpha1 = "v1alpha1"
 )
 
 //go:embed schema.json
@@ -61,6 +61,7 @@ func defaultResourceOptions() []ujconfig.ResourceOption {
 	return []ujconfig.ResourceOption{
 		GroupKindOverrides(),
 		ExternalNameConfigurations(),
+		References(),
 	}
 }
 

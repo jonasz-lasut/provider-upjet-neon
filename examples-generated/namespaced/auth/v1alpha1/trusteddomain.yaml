@@ -1,0 +1,54 @@
+apiVersion: auth.neon.m.crossplane.io/v1alpha1
+kind: TrustedDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/trusteddomain
+  labels:
+    testing.upbound.io/example-name: app
+  name: app
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    domain: https://app.example.com
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: auth.neon.m.crossplane.io/v1alpha1
+kind: Auth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/trusteddomain
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/trusteddomain
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: app
+    regionId: aws-us-east-2

@@ -10,26 +10,75 @@ import (
 	"github.com/crossplane/upjet/v2/pkg/config"
 )
 
-// terraformPluginSDKExternalNameConfigs contains the external name
-// configuration of every resource the upstream provider implements with
-// terraform-plugin-sdk/v2, keyed by Terraform resource name. Listing a
-// resource here is what makes the generator emit it, with the in-process SDK
-// client; its provider meta is configured in internal/clients.
-var terraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{
-	// "neon_instance": config.IdentifierFromProvider,
-}
+// A placeholder stands in for an identifier Neon has not assigned yet. upjet
+// reads a resource before it creates it, and the upstream provider looks the
+// resource up by this value, so each placeholder has the shape of a real
+// identifier and names no object.
+const (
+	placeholderAPIKeyID    = "0"
+	placeholderProjectID   = "crossplane-placeholder-00000000"
+	placeholderBranchID    = "br-crossplane-placeholder-00000000"
+	placeholderEndpointID  = "ep-crossplane-placeholder-00000000"
+	placeholderSnapshotID  = "snap-crossplane-placeholder-00000000"
+	placeholderOpaqueToken = "crossplane-placeholder"
+)
 
-// terraformPluginFrameworkExternalNameConfigs is the same registry for the
-// resources the upstream provider implements with terraform-plugin-framework.
-// A resource must appear in at most one of the two maps.
+// terraformPluginSDKExternalNameConfigs stays empty: the upstream provider
+// implements no resource with terraform-plugin-sdk/v2.
+var terraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{}
+
+// terraformPluginFrameworkExternalNameConfigs contains the external name
+// configuration of every generated resource, keyed by Terraform resource
+// name. Listing a resource here is what makes the generator emit it.
+//
+// The upstream provider finds a resource in one of two ways, and the external
+// name follows from it:
+//
+//   - by an identifier Neon assigns on create. The external name is that
+//     identifier, and a placeholder takes its place until it exists.
+//   - by required arguments such as the project, the branch and a name. The
+//     external name is the Terraform ID the upstream provider composes from
+//     them, which is also the ID "terraform import" takes.
 var terraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName{
-	// "neon_network": config.FrameworkResourceWithComputedIdentifier("id", "00000000-0000-0000-0000-000000000000"),
+	// Identified by an attribute Neon assigns.
+	"neon_api_key":            config.FrameworkResourceWithComputedIdentifier("id", placeholderAPIKeyID),
+	"neon_auth_oauth_client":  config.FrameworkResourceWithComputedIdentifier("client_id", placeholderOpaqueToken),
+	"neon_branch":             config.FrameworkResourceWithComputedIdentifier("id", placeholderBranchID),
+	"neon_endpoint":           config.FrameworkResourceWithComputedIdentifier("id", placeholderEndpointID),
+	"neon_org_api_key":        config.FrameworkResourceWithComputedIdentifier("id", placeholderAPIKeyID),
+	"neon_project":            config.FrameworkResourceWithComputedIdentifier("id", placeholderProjectID),
+	"neon_service_credential": config.FrameworkResourceWithComputedIdentifier("token_id", placeholderOpaqueToken),
+	"neon_snapshot":           config.FrameworkResourceWithComputedIdentifier("snapshot_id", placeholderSnapshotID),
+	"neon_trigger":            config.FrameworkResourceWithComputedIdentifier("trigger_id", placeholderOpaqueToken),
+
+	// Identified by required arguments.
+	"neon_auth":                     config.IdentifierFromProvider,
+	"neon_auth_oauth_provider":      config.IdentifierFromProvider,
+	"neon_auth_oauth_server":        config.IdentifierFromProvider,
+	"neon_auth_trusted_domain":      config.IdentifierFromProvider,
+	"neon_branch_backup_schedule":   config.IdentifierFromProvider,
+	"neon_branch_realtime":          config.IdentifierFromProvider,
+	"neon_bucket":                   config.IdentifierFromProvider,
+	"neon_bucket_object":            config.IdentifierFromProvider,
+	"neon_custom_branch_domain":     config.IdentifierFromProvider,
+	"neon_data_api":                 config.IdentifierFromProvider,
+	"neon_database":                 config.IdentifierFromProvider,
+	"neon_function":                 config.IdentifierFromProvider,
+	"neon_org_member_role":          config.IdentifierFromProvider,
+	"neon_org_spending_limit":       config.IdentifierFromProvider,
+	"neon_project_member_role":      config.IdentifierFromProvider,
+	"neon_project_permission":       config.IdentifierFromProvider,
+	"neon_role":                     config.IdentifierFromProvider,
+	"neon_vpc_endpoint_assignment":  config.IdentifierFromProvider,
+	"neon_vpc_endpoint_restriction": config.IdentifierFromProvider,
+
+	// Found by its ID in the list of the project's JWKS URLs, so an empty ID
+	// before create matches nothing and needs no placeholder.
+	"neon_jwks_url": config.IdentifierFromProvider,
 }
 
-// ExternalNameConfigurations applies all external name configs listed in the
-// tables terraformPluginSDKExternalNameConfigs and
-// terraformPluginFrameworkExternalNameConfigs and sets the version of those
-// resources to v1beta1 assuming they will be tested.
+// ExternalNameConfigurations applies the external name configuration of every
+// listed resource and sets its API version to v1alpha1.
 func ExternalNameConfigurations() config.ResourceOption {
 	return func(r *config.Resource) {
 		e, configured := terraformPluginFrameworkExternalNameConfigs[r.Name]
@@ -40,7 +89,7 @@ func ExternalNameConfigurations() config.ResourceOption {
 			return
 		}
 		r.ExternalName = e
-		r.Version = versionV1Beta1
+		r.Version = versionV1Alpha1
 	}
 }
 

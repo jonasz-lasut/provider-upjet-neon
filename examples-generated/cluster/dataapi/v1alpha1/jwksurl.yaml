@@ -1,0 +1,69 @@
+apiVersion: dataapi.neon.crossplane.io/v1alpha1
+kind: JWKSURL
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/jwksurl
+  labels:
+    testing.upbound.io/example-name: default
+  name: default
+spec:
+  forProvider:
+    jwksUrl: https://api.stack-auth.com/api/v1/projects/e3475923-a0b3-4cbb-a70f-b3071985a11d/.well-known/jwks.json
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    providerName: Stack
+    roleNamesRefs:
+    - name: example
+
+---
+
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/jwksurl
+  labels:
+    testing.upbound.io/example-name: custom
+  name: custom
+spec:
+  forProvider:
+    name: bar
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: project.neon.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/jwksurl
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    name: foo
+
+---
+
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/jwksurl
+  labels:
+    testing.upbound.io/example-name: custom
+  name: custom
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: custom
+    for_each: ${toset(local.custom_roles)}
+    name: ${each.key}
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

@@ -5,14 +5,23 @@
 package config
 
 import (
-	"strings"
-
 	"github.com/crossplane/upjet/v2/pkg/config"
-	"github.com/crossplane/upjet/v2/pkg/types/name"
 )
 
-// GroupKindOverrides overrides the group and kind of the resource if it matches
-// any entry in the GroupMap.
+// API groups, one per Neon product area.
+const (
+	groupAccount      = "account"
+	groupAuth         = "auth"
+	groupBranch       = "branch"
+	groupDataAPI      = "dataapi"
+	groupFunctions    = "functions"
+	groupOrganization = "organization"
+	groupProject      = "project"
+	groupStorage      = "storage"
+)
+
+// GroupKindOverrides sets the group and kind of every resource listed in
+// GroupMap.
 func GroupKindOverrides() config.ResourceOption {
 	return func(r *config.Resource) {
 		if f, ok := GroupMap[r.Name]; ok {
@@ -21,20 +30,8 @@ func GroupKindOverrides() config.ResourceOption {
 	}
 }
 
-// GroupKindCalculator returns the correct group and kind name for given TF
-// resource.
+// GroupKindCalculator returns the group and kind of a Terraform resource.
 type GroupKindCalculator func(resource string) (string, string)
-
-// ReplaceGroupWords uses given group as the group of the resource and removes
-// a number of words in resource name before calculating the kind of the resource.
-func ReplaceGroupWords(group string, count int) GroupKindCalculator {
-	return func(resource string) (string, string) {
-		// "neon_vpc_subnet" with ("vpc", 1) -> (vpc, Subnet)
-		words := strings.Split(strings.TrimPrefix(resource, resourcePrefix+"_"), "_")
-		snakeKind := strings.Join(words[count:], "_")
-		return group, name.NewFromSnake(snakeKind).Camel
-	}
-}
 
 // KnownGroupKind returns a GroupKindCalculator that assigns the given static
 // group and kind regardless of the resource name.
@@ -42,9 +39,44 @@ func KnownGroupKind(group, kind string) GroupKindCalculator {
 	return func(string) (string, string) { return group, kind }
 }
 
-// GroupMap contains all overrides we'd like to make to the default group search.
-// Without an entry, upjet derives the group from the first word after the
-// resource prefix and the kind from the rest.
+// GroupMap lists the group and kind of every generated resource. upjet would
+// otherwise derive the group from the first word after the resource prefix,
+// which splits one product area over several groups.
 var GroupMap = map[string]GroupKindCalculator{
-	// "neon_vpc_subnet": ReplaceGroupWords("vpc", 1),
+	"neon_api_key": KnownGroupKind(groupAccount, "APIKey"),
+
+	"neon_auth":                KnownGroupKind(groupAuth, "Auth"),
+	"neon_auth_oauth_client":   KnownGroupKind(groupAuth, "OAuthClient"),
+	"neon_auth_oauth_provider": KnownGroupKind(groupAuth, "OAuthProvider"),
+	"neon_auth_oauth_server":   KnownGroupKind(groupAuth, "OAuthServer"),
+	"neon_auth_trusted_domain": KnownGroupKind(groupAuth, "TrustedDomain"),
+
+	"neon_branch":                 KnownGroupKind(groupBranch, "Branch"),
+	"neon_branch_backup_schedule": KnownGroupKind(groupBranch, "BackupSchedule"),
+	"neon_branch_realtime":        KnownGroupKind(groupBranch, "Realtime"),
+	"neon_custom_branch_domain":   KnownGroupKind(groupBranch, "CustomDomain"),
+	"neon_database":               KnownGroupKind(groupBranch, "Database"),
+	"neon_endpoint":               KnownGroupKind(groupBranch, "Endpoint"),
+	"neon_role":                   KnownGroupKind(groupBranch, "Role"),
+	"neon_service_credential":     KnownGroupKind(groupBranch, "ServiceCredential"),
+	"neon_snapshot":               KnownGroupKind(groupBranch, "Snapshot"),
+
+	"neon_data_api": KnownGroupKind(groupDataAPI, "DataAPI"),
+	"neon_jwks_url": KnownGroupKind(groupDataAPI, "JWKSURL"),
+
+	"neon_function": KnownGroupKind(groupFunctions, "Function"),
+	"neon_trigger":  KnownGroupKind(groupFunctions, "Trigger"),
+
+	"neon_org_api_key":             KnownGroupKind(groupOrganization, "APIKey"),
+	"neon_org_member_role":         KnownGroupKind(groupOrganization, "MemberRole"),
+	"neon_org_spending_limit":      KnownGroupKind(groupOrganization, "SpendingLimit"),
+	"neon_vpc_endpoint_assignment": KnownGroupKind(groupOrganization, "VPCEndpointAssignment"),
+
+	"neon_project":                  KnownGroupKind(groupProject, "Project"),
+	"neon_project_member_role":      KnownGroupKind(groupProject, "MemberRole"),
+	"neon_project_permission":       KnownGroupKind(groupProject, "Permission"),
+	"neon_vpc_endpoint_restriction": KnownGroupKind(groupProject, "VPCEndpointRestriction"),
+
+	"neon_bucket":        KnownGroupKind(groupStorage, "Bucket"),
+	"neon_bucket_object": KnownGroupKind(groupStorage, "BucketObject"),
 }

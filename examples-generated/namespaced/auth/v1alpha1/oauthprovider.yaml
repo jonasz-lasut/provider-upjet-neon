@@ -1,0 +1,58 @@
+apiVersion: auth.neon.m.crossplane.io/v1alpha1
+kind: OAuthProvider
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthprovider
+  labels:
+    testing.upbound.io/example-name: github
+  name: github
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    clientId: ${var.github_client_id}
+    clientSecretSecretRef:
+      key: example-key
+      name: example-secret
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    providerId: github
+
+---
+
+apiVersion: auth.neon.m.crossplane.io/v1alpha1
+kind: Auth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthprovider
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthprovider
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: app
+    regionId: aws-us-east-2

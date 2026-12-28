@@ -1,0 +1,16 @@
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1alpha1/project
+  labels:
+    testing.upbound.io/example-name: project-v1alpha1-project
+  name: example-project
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-project
+    regionId: aws-us-east-2
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

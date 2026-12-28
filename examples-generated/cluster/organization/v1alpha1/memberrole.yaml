@@ -1,0 +1,13 @@
+apiVersion: organization.neon.crossplane.io/v1alpha1
+kind: MemberRole
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1alpha1/memberrole
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    memberId: 28012f1d-fe85-4d69-be44-79f561ce10f6
+    orgId: org-foo-bar-28866559
+    role: editor

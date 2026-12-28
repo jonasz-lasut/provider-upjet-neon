@@ -1,0 +1,62 @@
+apiVersion: storage.neon.m.crossplane.io/v1alpha1
+kind: BucketObject
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/bucketobject
+  labels:
+    testing.upbound.io/example-name: from_content
+  name: from-content
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    contentSecretRef:
+      key: example-key
+      name: example-secret
+    contentType: text/plain
+    key: hello.txt
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: storage.neon.m.crossplane.io/v1alpha1
+kind: Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/bucketobject
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: foo
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/bucketobject
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: foo
+    regionId: aws-us-east-2

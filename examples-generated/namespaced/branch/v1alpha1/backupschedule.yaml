@@ -1,0 +1,48 @@
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: BackupSchedule
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/backupschedule
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    schedule:
+    - day: 1
+      frequency: weekly
+      hour: 4
+      retentionSeconds: ${86400 * 7}
+    - frequency: daily
+      hour: 4
+      retentionSeconds: 86400
+    - day: 1
+      frequency: monthly
+      hour: 4
+      retentionSeconds: ${86400 * 30}
+    - day: 2
+      frequency: monthly
+      hour: 4
+      retentionSeconds: ${86400 * 30}
+
+---
+
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/backupschedule
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: foo

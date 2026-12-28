@@ -9,14 +9,72 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
+	apikey "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/account/apikey"
+	auth "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/auth/auth"
+	oauthclient "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/auth/oauthclient"
+	oauthprovider "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/auth/oauthprovider"
+	oauthserver "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/auth/oauthserver"
+	trusteddomain "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/auth/trusteddomain"
+	backupschedule "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/backupschedule"
+	branch "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/branch"
+	customdomain "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/customdomain"
+	database "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/database"
+	endpoint "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/endpoint"
+	realtime "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/realtime"
+	role "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/role"
+	servicecredential "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/servicecredential"
+	snapshot "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/branch/snapshot"
+	dataapi "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/dataapi/dataapi"
+	jwksurl "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/dataapi/jwksurl"
+	function "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/functions/function"
+	trigger "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/functions/trigger"
+	apikeyorganization "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/organization/apikey"
+	memberrole "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/organization/memberrole"
+	spendinglimit "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/organization/spendinglimit"
+	vpcendpointassignment "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/organization/vpcendpointassignment"
+	memberroleproject "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/project/memberrole"
+	permission "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/project/permission"
+	project "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/project/project"
+	vpcendpointrestriction "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/project/vpcendpointrestriction"
 	providerconfig "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/providerconfig"
+	bucket "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/storage/bucket"
+	bucketobject "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster/storage/bucketobject"
 )
 
 // Setup creates all controllers with the supplied logger and adds them to
 // the supplied manager.
 func Setup(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		apikey.Setup,
+		auth.Setup,
+		oauthclient.Setup,
+		oauthprovider.Setup,
+		oauthserver.Setup,
+		trusteddomain.Setup,
+		backupschedule.Setup,
+		branch.Setup,
+		customdomain.Setup,
+		database.Setup,
+		endpoint.Setup,
+		realtime.Setup,
+		role.Setup,
+		servicecredential.Setup,
+		snapshot.Setup,
+		dataapi.Setup,
+		jwksurl.Setup,
+		function.Setup,
+		trigger.Setup,
+		apikeyorganization.Setup,
+		memberrole.Setup,
+		spendinglimit.Setup,
+		vpcendpointassignment.Setup,
+		memberroleproject.Setup,
+		permission.Setup,
+		project.Setup,
+		vpcendpointrestriction.Setup,
 		providerconfig.Setup,
+		bucket.Setup,
+		bucketobject.Setup,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -29,7 +87,36 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 // the supplied manager gated.
 func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		apikey.SetupGated,
+		auth.SetupGated,
+		oauthclient.SetupGated,
+		oauthprovider.SetupGated,
+		oauthserver.SetupGated,
+		trusteddomain.SetupGated,
+		backupschedule.SetupGated,
+		branch.SetupGated,
+		customdomain.SetupGated,
+		database.SetupGated,
+		endpoint.SetupGated,
+		realtime.SetupGated,
+		role.SetupGated,
+		servicecredential.SetupGated,
+		snapshot.SetupGated,
+		dataapi.SetupGated,
+		jwksurl.SetupGated,
+		function.SetupGated,
+		trigger.SetupGated,
+		apikeyorganization.SetupGated,
+		memberrole.SetupGated,
+		spendinglimit.SetupGated,
+		vpcendpointassignment.SetupGated,
+		memberroleproject.SetupGated,
+		permission.SetupGated,
+		project.SetupGated,
+		vpcendpointrestriction.SetupGated,
 		providerconfig.SetupGated,
+		bucket.SetupGated,
+		bucketobject.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -41,7 +128,36 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 // SetupWebhookWithManager registers conversion webhooks for all resource kinds in the group.
 func SetupWebhookWithManager(mgr ctrl.Manager) error {
 	for _, setup := range []func(ctrl.Manager) error{
+		apikey.SetupWebhookWithManager,
+		auth.SetupWebhookWithManager,
+		oauthclient.SetupWebhookWithManager,
+		oauthprovider.SetupWebhookWithManager,
+		oauthserver.SetupWebhookWithManager,
+		trusteddomain.SetupWebhookWithManager,
+		backupschedule.SetupWebhookWithManager,
+		branch.SetupWebhookWithManager,
+		customdomain.SetupWebhookWithManager,
+		database.SetupWebhookWithManager,
+		endpoint.SetupWebhookWithManager,
+		realtime.SetupWebhookWithManager,
+		role.SetupWebhookWithManager,
+		servicecredential.SetupWebhookWithManager,
+		snapshot.SetupWebhookWithManager,
+		dataapi.SetupWebhookWithManager,
+		jwksurl.SetupWebhookWithManager,
+		function.SetupWebhookWithManager,
+		trigger.SetupWebhookWithManager,
+		apikeyorganization.SetupWebhookWithManager,
+		memberrole.SetupWebhookWithManager,
+		spendinglimit.SetupWebhookWithManager,
+		vpcendpointassignment.SetupWebhookWithManager,
+		memberroleproject.SetupWebhookWithManager,
+		permission.SetupWebhookWithManager,
+		project.SetupWebhookWithManager,
+		vpcendpointrestriction.SetupWebhookWithManager,
 		providerconfig.SetupWebhookWithManager,
+		bucket.SetupWebhookWithManager,
+		bucketobject.SetupWebhookWithManager,
 	} {
 		if err := setup(mgr); err != nil {
 			return err

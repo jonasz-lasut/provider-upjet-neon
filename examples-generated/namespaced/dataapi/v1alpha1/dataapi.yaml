@@ -1,0 +1,41 @@
+apiVersion: dataapi.neon.m.crossplane.io/v1alpha1
+kind: DataAPI
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/dataapi
+  labels:
+    testing.upbound.io/example-name: this
+  name: this
+  namespace: upbound-system
+spec:
+  forProvider:
+    authProvider: neon_auth
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: this
+    databaseNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: this
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: this
+    settings:
+      dbMaxRows: 100
+      dbSchemas:
+      - public
+
+---
+
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/dataapi
+  labels:
+    testing.upbound.io/example-name: this
+  name: this
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: data-api-example
+    regionId: aws-us-east-2

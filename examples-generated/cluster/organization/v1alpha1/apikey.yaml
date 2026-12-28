@@ -1,0 +1,12 @@
+apiVersion: organization.neon.crossplane.io/v1alpha1
+kind: APIKey
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1alpha1/apikey
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    name: foo
+    orgId: org-foo-bar-12345678

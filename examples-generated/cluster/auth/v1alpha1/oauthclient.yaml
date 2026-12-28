@@ -1,0 +1,99 @@
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: OAuthClient
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: browser
+  name: browser
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: Browser app
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    redirectUris:
+    - https://app.example.com/callback
+    resources:
+    - https://api.example.com
+    type: public
+
+---
+
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: Auth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: OAuthServer
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    consentPage: https://app.example.com/consent
+    loginPage: https://app.example.com/login
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    resources:
+    - https://api.example.com
+
+---
+
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: TrustedDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: app
+  name: app
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    domain: https://app.example.com
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: project.neon.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthclient
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    name: app
+    regionId: aws-us-east-2

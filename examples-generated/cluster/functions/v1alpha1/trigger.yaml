@@ -1,0 +1,57 @@
+apiVersion: functions.neon.crossplane.io/v1alpha1
+kind: Trigger
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/trigger
+  labels:
+    testing.upbound.io/example-name: schedule
+  name: schedule
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    cron: '*/5 * * * *'
+    functionSlugSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: every-five-minutes
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    type: schedule
+
+---
+
+apiVersion: storage.neon.crossplane.io/v1alpha1
+kind: Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/trigger
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: uploads
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: project.neon.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/trigger
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    name: foo
+    regionId: aws-us-east-2

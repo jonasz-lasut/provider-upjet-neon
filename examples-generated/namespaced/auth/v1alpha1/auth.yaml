@@ -1,0 +1,58 @@
+apiVersion: auth.neon.m.crossplane.io/v1alpha1
+kind: Auth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/auth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    allowLocalhost: false
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    emailAndPassword:
+      emailVerificationMethod: link
+      requireEmailVerification: true
+    emailProvider:
+      host: smtp.resend.com
+      passwordSecretRef:
+        key: example-key
+        name: example-secret
+      port: 587
+      senderEmail: auth@example.com
+      senderName: Example
+      type: standard
+      username: resend
+    magicLink:
+      enabled: true
+      expiresIn: 15
+    organization:
+      creatorRole: admin
+      enabled: true
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    webhook:
+      enabled: true
+      enabledEvents:
+      - user.created
+      url: https://example.com/neon-auth
+
+---
+
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/auth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: app
+    regionId: aws-us-east-2

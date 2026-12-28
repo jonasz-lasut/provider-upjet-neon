@@ -1,0 +1,43 @@
+apiVersion: functions.neon.m.crossplane.io/v1alpha1
+kind: Function
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/function
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    environmentVariablesSecretRef:
+      key: example-key
+      name: example-secret
+    name: hello
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    runtime: nodejs24
+    slug: hello
+    sourceCodeHash: ${data.archive_file.function.output_base64sha256}
+    zipFilePathSecretRef:
+      key: attribute.function.output_path
+      name: example-
+
+---
+
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/function
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: upbound-system
+spec:
+  forProvider:
+    name: foo
+    regionId: aws-us-east-2

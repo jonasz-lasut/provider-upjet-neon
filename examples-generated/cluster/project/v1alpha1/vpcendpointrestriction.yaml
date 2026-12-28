@@ -1,0 +1,32 @@
+apiVersion: project.neon.crossplane.io/v1alpha1
+kind: VPCEndpointRestriction
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1alpha1/vpcendpointrestriction
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    label: example
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    vpcEndpointId: ${neon_vpc_endpoint_assignment.example.vpc_endpoint_id}
+
+---
+
+apiVersion: organization.neon.crossplane.io/v1alpha1
+kind: VPCEndpointAssignment
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1alpha1/vpcendpointrestriction
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    label: example
+    orgId: org-foo-bar-01234567
+    regionId: aws-us-east-1
+    vpcEndpointId: vpce-1234567890abcdef0

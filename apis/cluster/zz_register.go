@@ -10,7 +10,15 @@ package cluster
 import (
 	"k8s.io/apimachinery/pkg/runtime"
 
-	v1alpha1 "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/v1alpha1"
+	v1alpha1 "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/account/v1alpha1"
+	v1alpha1auth "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/auth/v1alpha1"
+	v1alpha1branch "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/branch/v1alpha1"
+	v1alpha1dataapi "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/dataapi/v1alpha1"
+	v1alpha1functions "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/functions/v1alpha1"
+	v1alpha1organization "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/organization/v1alpha1"
+	v1alpha1project "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/project/v1alpha1"
+	v1alpha1storage "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/storage/v1alpha1"
+	v1alpha1cluster "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/v1alpha1"
 	v1beta1 "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/v1beta1"
 )
 
@@ -18,6 +26,14 @@ func init() {
 	// Register the types with the Scheme so the components can map objects to GroupVersionKinds and back
 	AddToSchemes = append(AddToSchemes,
 		v1alpha1.SchemeBuilder.AddToScheme,
+		v1alpha1auth.SchemeBuilder.AddToScheme,
+		v1alpha1branch.SchemeBuilder.AddToScheme,
+		v1alpha1dataapi.SchemeBuilder.AddToScheme,
+		v1alpha1functions.SchemeBuilder.AddToScheme,
+		v1alpha1organization.SchemeBuilder.AddToScheme,
+		v1alpha1project.SchemeBuilder.AddToScheme,
+		v1alpha1storage.SchemeBuilder.AddToScheme,
+		v1alpha1cluster.SchemeBuilder.AddToScheme,
 		v1beta1.SchemeBuilder.AddToScheme,
 	)
 }

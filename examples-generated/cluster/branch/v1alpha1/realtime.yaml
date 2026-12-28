@@ -1,0 +1,34 @@
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Realtime
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/realtime
+  labels:
+    testing.upbound.io/example-name: this
+  name: this
+spec:
+  forProvider:
+    allowedOrigins:
+    - https://app.example.com
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: realtime
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: realtime
+
+---
+
+apiVersion: project.neon.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/realtime
+  labels:
+    testing.upbound.io/example-name: realtime
+  name: realtime
+spec:
+  forProvider:
+    enableLogicalReplication: true
+    name: realtime-example
+    regionId: aws-us-east-2
