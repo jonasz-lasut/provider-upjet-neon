@@ -58,7 +58,6 @@ var terraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 	"neon_auth_oauth_provider":      config.IdentifierFromProvider,
 	"neon_auth_oauth_server":        config.IdentifierFromProvider,
 	"neon_auth_trusted_domain":      config.IdentifierFromProvider,
-	"neon_branch_backup_schedule":   config.IdentifierFromProvider,
 	"neon_branch_realtime":          config.IdentifierFromProvider,
 	"neon_bucket":                   config.IdentifierFromProvider,
 	"neon_bucket_object":            config.IdentifierFromProvider,
@@ -77,6 +76,21 @@ var terraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 	// Found by its ID in the list of the project's JWKS URLs, so an empty ID
 	// before create matches nothing and needs no placeholder.
 	"neon_jwks_url": config.IdentifierFromProvider,
+
+	"neon_branch_backup_schedule": identifierFromParameters("{{ .parameters.project_id }}/{{ .parameters.branch_id }}"),
+}
+
+// identifierFromParameters composes the Terraform ID from arguments. It's for
+// a resource that Neon has before the provider creates it, such as the backup
+// schedule of a branch: the first read finds the resource, and an upstream
+// Read that keeps the ID of the state it's given returns none. Such a
+// resource is updated and never created, so use this only when the upstream
+// Update does everything the upstream Create does. The template must produce
+// the ID the upstream Create sets.
+func identifierFromParameters(template string) config.ExternalName {
+	e := config.TemplatedStringAsIdentifier("", template)
+	e.DisableNameInitializer = true
+	return e
 }
 
 // ExternalNameConfigurations applies the external name configuration of every
