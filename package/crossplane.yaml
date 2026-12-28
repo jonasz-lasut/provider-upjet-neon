@@ -3,18 +3,18 @@ kind: Provider
 metadata:
   name: provider-upjet-neon
   annotations:
-    meta.crossplane.io/maintainer: Upbound <support@upbound.io>
+    meta.crossplane.io/maintainer: Jonasz Małecki (https://github.com/jonasz-lasut)
     meta.crossplane.io/source: github.com/jonasz-lasut/provider-upjet-neon
     meta.crossplane.io/license: Apache-2.0
     meta.crossplane.io/description: |
-      Upbound's official Crossplane provider to manage Neon services in Kubernetes.
+      A Crossplane provider for Neon, generated with Upjet from the Neon
+      Terraform provider.
     meta.crossplane.io/readme: |
-      Provider Neon is a Crossplane provider for Neon developed and
-      supported by Upbound.
-      Available resources and their fields can be found in the [Upbound
-      Marketplace](https://marketplace.upbound.io/providers/jonasz-lasut/provider-upjet-neon).
-      If you encounter an issue please reach out on support@upbound.io email
-      address.
+      provider-upjet-neon manages [Neon](https://neon.com/) resources from
+      Kubernetes. It is generated with [Upjet](https://github.com/crossplane/upjet)
+      from the [Neon Terraform provider](https://github.com/neondatabase/terraform-provider-neon),
+      and every resource is available cluster-scoped and namespaced.
+      Report issues at https://github.com/jonasz-lasut/provider-upjet-neon/issues.
 spec:
   capabilities:
   - SafeStart

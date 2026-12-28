@@ -1,7 +1,7 @@
 # Usage
 
-Replace `icon.svg` with the provider's logo. The image is appended to the
-package for the Upbound Marketplace and must:
+Replace `icon.svg` with the provider's logo. A package registry that shows
+provider icons requires the image to:
 
 - be named `icon.svg`
 - have square dimensions

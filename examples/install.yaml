@@ -3,4 +3,4 @@ kind: Provider
 metadata:
   name: provider-upjet-neon
 spec:
-  package: xpkg.upbound.io/jonasz-lasut/provider-upjet-neon:v0.1.0
+  package: ghcr.io/jonasz-lasut/provider-upjet-neon:v0.1.0-rc.5

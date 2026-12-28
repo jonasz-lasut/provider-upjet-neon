@@ -70,7 +70,7 @@ KUBECTL_VALIDATE_VERSION ?= v0.0.4
 # ====================================================================================
 # Setup Images
 
-REGISTRY_ORGS ?= xpkg.upbound.io/upbound
+REGISTRY_ORGS ?= ghcr.io/jonasz-lasut
 IMAGES = $(PROJECT_NAME)
 BATCH_PLATFORMS ?= linux_amd64,linux_arm64
 export BATCH_PLATFORMS := $(BATCH_PLATFORMS)
@@ -80,10 +80,9 @@ export BATCH_PLATFORMS := $(BATCH_PLATFORMS)
 # ====================================================================================
 # Setup XPKG
 
-XPKG_REG_ORGS ?= xpkg.upbound.io/upbound
-# NOTE(hasheddan): skip promoting on xpkg.upbound.io as channel tags are
-# inferred.
-XPKG_REG_ORGS_NO_PROMOTE ?= xpkg.upbound.io/upbound
+XPKG_REG_ORGS ?= ghcr.io/jonasz-lasut
+# Channel tags aren't promoted: the publish workflow pushes the version tag only.
+XPKG_REG_ORGS_NO_PROMOTE ?= ghcr.io/jonasz-lasut
 XPKGS = $(PROJECT_NAME)
 
 export XPKG_REG_ORGS := $(XPKG_REG_ORGS)
@@ -181,11 +180,11 @@ submodules:
 run: go.build
 	@$(INFO) Running Crossplane locally out-of-cluster . . .
 	@# To see other arguments that can be provided, run the command with --help instead
-	UPBOUND_CONTEXT="local" $(GO_OUT_DIR)/provider --debug
+	$(GO_OUT_DIR)/provider --debug
 
 # ====================================================================================
 # End to End Testing
-CROSSPLANE_NAMESPACE = upbound-system
+CROSSPLANE_NAMESPACE = crossplane-system
 -include build/makelib/local.xpkg.mk
 -include build/makelib/controlplane.mk
 
@@ -206,7 +205,7 @@ local-deploy: build controlplane.up $(YQ)
 	$(MAKE) local.xpkg.deploy.provider.$(PROJECT_NAME) DRC_FILE="./examples/deploymentruntimeconfig.yaml" && \
 	$(INFO) running locally built provider && \
 	$(KUBECTL) wait provider.pkg $(PROJECT_NAME) --for condition=Healthy --timeout 5m && \
-	$(KUBECTL) -n upbound-system wait --for=condition=Available deployment --all --timeout=5m && \
+	$(KUBECTL) -n $(CROSSPLANE_NAMESPACE) wait --for=condition=Available deployment --all --timeout=5m && \
 	$(OK) running locally built provider
 
 e2e: local-deploy uptest
@@ -253,8 +252,8 @@ $(KUBECTL_VALIDATE):
 #   - Replaces uptest placeholders (e.g. ${Rand.RFC1123Subdomain}) with a valid
 #     value; kubectl-validate rejects those tokens as malformed field values.
 #   - Keeps only the YAML files whose apiVersion: line matches this provider's
-#     API groups, which covers both the cluster-scoped (<name>.upbound.io) and
-#     namespaced (<name>.m.upbound.io) variants. Anchoring prevents false
+#     API groups, which covers both the cluster-scoped (neon.crossplane.io) and
+#     namespaced (neon.m.crossplane.io) variants. Anchoring prevents false
 #     positives from description fields or comments that mention other providers.
 #   - Captures absolute paths for the binary and CRDs before cd-ing into tmpdir, and runs
 #     kubectl-validate from there so error output shows short relative paths.
@@ -267,7 +266,7 @@ example-lint: $(KUBECTL_VALIDATE)
 	kv=$$(realpath "$(KUBECTL_VALIDATE)"); \
 	cp -r examples/. "$$tmpdir/"; \
 	find "$$tmpdir" -name "*.yaml" | xargs perl -pi -e 's/\$$\{Rand\.[^}]*\}/uptest/g'; \
-	find "$$tmpdir" -name "*.yaml" | while read f; do grep -q '^apiVersion:.*$(PROVIDER_NAME).*upbound\.io' "$$f" || rm -f "$$f"; done; \
+	find "$$tmpdir" -name "*.yaml" | while read f; do grep -q '^apiVersion:.*$(PROVIDER_NAME).*crossplane\.io' "$$f" || rm -f "$$f"; done; \
 	for dir in examples/cluster/*/ examples/namespaced/*/; do \
 		group=$${dir#examples/}; group=$${group%/}; \
 		[ -d "$$tmpdir/$$group" ] || continue; \
