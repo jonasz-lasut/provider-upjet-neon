@@ -136,4 +136,4 @@ jobs:
             cp ./release_notes.md $extensions_dir/release-notes/
           fi
 
-          /tmp/up alpha xpkg append xpkg.upbound.io/jonasz-lasut/provider-neon:${{ inputs.version }} --extensions-root $extensions_dir
+          /tmp/up alpha xpkg append xpkg.upbound.io/jonasz-lasut/provider-upjet-neon:${{ inputs.version }} --extensions-root $extensions_dir

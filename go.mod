@@ -1,4 +1,4 @@
-module github.com/jonasz-lasut/provider-neon
+module github.com/jonasz-lasut/provider-upjet-neon
 
 go 1.27.5
 

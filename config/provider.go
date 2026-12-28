@@ -11,13 +11,13 @@ import (
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 
-	"github.com/jonasz-lasut/provider-neon/config/cluster"
-	"github.com/jonasz-lasut/provider-neon/config/templates"
+	"github.com/jonasz-lasut/provider-upjet-neon/config/cluster"
+	"github.com/jonasz-lasut/provider-upjet-neon/config/templates"
 )
 
 const (
 	resourcePrefix = "neon"
-	modulePath     = "github.com/jonasz-lasut/provider-neon"
+	modulePath     = "github.com/jonasz-lasut/provider-upjet-neon"
 	versionV1Beta1 = "v1beta1"
 )
 

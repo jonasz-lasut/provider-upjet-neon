@@ -44,14 +44,14 @@ import (
 	"github.com/crossplane/crossplane-runtime/v2/pkg/statemetrics"
 	tjcontroller "github.com/crossplane/upjet/v2/pkg/controller"
 
-	clusterapis "github.com/jonasz-lasut/provider-neon/apis/cluster"
-	namespacedapis "github.com/jonasz-lasut/provider-neon/apis/namespaced"
-	"github.com/jonasz-lasut/provider-neon/config"
-	"github.com/jonasz-lasut/provider-neon/internal/clients"
-	clustercontroller "github.com/jonasz-lasut/provider-neon/internal/controller/cluster"
-	namespacedcontroller "github.com/jonasz-lasut/provider-neon/internal/controller/namespaced"
-	"github.com/jonasz-lasut/provider-neon/internal/features"
-	"github.com/jonasz-lasut/provider-neon/internal/version"
+	clusterapis "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster"
+	namespacedapis "github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced"
+	"github.com/jonasz-lasut/provider-upjet-neon/config"
+	"github.com/jonasz-lasut/provider-upjet-neon/internal/clients"
+	clustercontroller "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/cluster"
+	namespacedcontroller "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced"
+	"github.com/jonasz-lasut/provider-upjet-neon/internal/features"
+	"github.com/jonasz-lasut/provider-upjet-neon/internal/version"
 )
 
 const (
@@ -94,7 +94,7 @@ func main() {
 	log.Default().SetOutput(io.Discard)
 
 	zl := zap.New(zap.UseDevMode(*debug))
-	log := logging.NewLogrLogger(zl.WithName("provider-neon"))
+	log := logging.NewLogrLogger(zl.WithName("provider-upjet-neon"))
 	if *debug {
 		// The controller-runtime logger is *very* verbose even at info
 		// level, so we only provide it a real logger in debug mode.
@@ -151,7 +151,7 @@ func main() {
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
 		Scheme:           scheme,
 		LeaderElection:   *leaderElection,
-		LeaderElectionID: "crossplane-leader-election-provider-neon",
+		LeaderElectionID: "crossplane-leader-election-provider-upjet-neon",
 		Cache: cache.Options{
 			SyncPeriod: syncInterval,
 			ByObject: map[client.Object]cache.ByObject{
@@ -245,7 +245,7 @@ func main() {
 		clo := xpcontroller.ChangeLogOptions{
 			ChangeLogger: managed.NewGRPCChangeLogger(
 				changelogsv1alpha1.NewChangeLogServiceClient(conn),
-				managed.WithProviderVersion(fmt.Sprintf("provider-neon:%s", version.Version))),
+				managed.WithProviderVersion(fmt.Sprintf("provider-upjet-neon:%s", version.Version))),
 		}
 		clusterOpts.ChangeLogOptions = &clo
 		namespacedOpts.ChangeLogOptions = &clo

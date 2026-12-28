@@ -9,8 +9,8 @@ import (
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 
-	"github.com/jonasz-lasut/provider-neon/config/namespaced"
-	"github.com/jonasz-lasut/provider-neon/config/templates"
+	"github.com/jonasz-lasut/provider-upjet-neon/config/namespaced"
+	"github.com/jonasz-lasut/provider-upjet-neon/config/templates"
 )
 
 // GetProviderNamespaced returns the namespaced provider configuration.

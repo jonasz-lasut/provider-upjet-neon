@@ -13,7 +13,7 @@ import (
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/crossplane/upjet/v2/pkg/pipeline"
 
-	"github.com/jonasz-lasut/provider-neon/config"
+	"github.com/jonasz-lasut/provider-upjet-neon/config"
 )
 
 func main() {

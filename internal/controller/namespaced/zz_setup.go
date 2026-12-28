@@ -9,7 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	providerconfig "github.com/jonasz-lasut/provider-neon/internal/controller/namespaced/providerconfig"
+	providerconfig "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/providerconfig"
 )
 
 // Setup creates all controllers with the supplied logger and adds them to

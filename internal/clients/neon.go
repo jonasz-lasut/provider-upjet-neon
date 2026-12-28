@@ -18,8 +18,8 @@ import (
 	upjetresource "github.com/crossplane/upjet/v2/pkg/resource"
 	"github.com/crossplane/upjet/v2/pkg/terraform"
 
-	clusterv1beta1 "github.com/jonasz-lasut/provider-neon/apis/cluster/v1beta1"
-	namespacedv1beta1 "github.com/jonasz-lasut/provider-neon/apis/namespaced/v1beta1"
+	clusterv1beta1 "github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/v1beta1"
+	namespacedv1beta1 "github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/v1beta1"
 )
 
 const (

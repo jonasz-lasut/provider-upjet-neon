@@ -2,8 +2,8 @@
 # Setup Project
 
 PROVIDER_NAME := neon
-PROJECT_NAME ?= provider-$(PROVIDER_NAME)
-PROJECT_REPO ?= github.com/upbound/$(PROJECT_NAME)
+PROJECT_NAME ?= provider-upjet-$(PROVIDER_NAME)
+PROJECT_REPO ?= github.com/jonasz-lasut/$(PROJECT_NAME)
 
 export TERRAFORM_VERSION ?= 1.5.7
 

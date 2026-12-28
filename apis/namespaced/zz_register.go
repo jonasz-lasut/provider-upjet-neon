@@ -10,8 +10,8 @@ package namespaced
 import (
 	"k8s.io/apimachinery/pkg/runtime"
 
-	v1alpha1 "github.com/jonasz-lasut/provider-neon/apis/namespaced/v1alpha1"
-	v1beta1 "github.com/jonasz-lasut/provider-neon/apis/namespaced/v1beta1"
+	v1alpha1 "github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/v1alpha1"
+	v1beta1 "github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/v1beta1"
 )
 
 func init() {

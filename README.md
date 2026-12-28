@@ -1,6 +1,6 @@
-# provider-neon
+# provider-upjet-neon
 
-`provider-neon` is a [Crossplane](https://crossplane.io/) provider for
+`provider-upjet-neon` is a [Crossplane](https://crossplane.io/) provider for
 Neon, built with [Upjet](https://github.com/crossplane/upjet) on top of
 the Neon Terraform provider.
 

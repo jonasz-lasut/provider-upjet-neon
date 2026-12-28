@@ -1,4 +1,4 @@
-# provider-neon - Architecture
+# provider-upjet-neon - Architecture
 
 A Crossplane provider for Neon, built with [Upjet](https://github.com/crossplane/upjet)
 on top of the Neon Terraform provider. Upjet ingests the Terraform
@@ -11,7 +11,7 @@ can quickly find the files and configuration involved in common tasks
 ## Key facts
 
 - **Provider name:** `neon` (Makefile `PROVIDER_NAME`). Module path:
-  `github.com/jonasz-lasut/provider-neon`.
+  `github.com/jonasz-lasut/provider-upjet-neon`.
 - **Upstream TF provider:** pinned in the `Makefile` (`TERRAFORM_PROVIDER_SOURCE`,
   `TERRAFORM_PROVIDER_REPO`, `TERRAFORM_PROVIDER_VERSION`). Its Go module is
   linked into the binary and driven in-process; there is no terraform binary or

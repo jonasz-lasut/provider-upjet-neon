@@ -1,7 +1,7 @@
 apiVersion: meta.pkg.crossplane.io/v1
 kind: Provider
 metadata:
-  name: provider-neon
+  name: provider-upjet-neon
   annotations:
     meta.crossplane.io/maintainer: Upbound <support@upbound.io>
     meta.crossplane.io/source: github.com/jonasz-lasut/provider-upjet-neon
@@ -12,7 +12,7 @@ metadata:
       Provider Neon is a Crossplane provider for Neon developed and
       supported by Upbound.
       Available resources and their fields can be found in the [Upbound
-      Marketplace](https://marketplace.upbound.io/providers/jonasz-lasut/provider-neon).
+      Marketplace](https://marketplace.upbound.io/providers/jonasz-lasut/provider-upjet-neon).
       If you encounter an issue please reach out on support@upbound.io email
       address.
 spec:
