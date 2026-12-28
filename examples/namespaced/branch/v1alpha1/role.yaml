@@ -21,6 +21,28 @@ spec:
     name: default
 ---
 apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/role
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-role
+  name: example-role-endpoint
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-role
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-role
+    type: read_write
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
 kind: Branch
 metadata:
   annotations:

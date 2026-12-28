@@ -38,6 +38,24 @@ spec:
         testing.upbound.io/example-name: branch-v1alpha1-database
 ---
 apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/database
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-database
+  name: example-database-endpoint
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-database
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-database
+    type: read_write
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
 kind: Branch
 metadata:
   annotations:
