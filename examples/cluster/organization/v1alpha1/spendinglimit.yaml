@@ -3,7 +3,7 @@ kind: SpendingLimit
 metadata:
   annotations:
     meta.upbound.io/example-id: organization/v1alpha1/spendinglimit
-    upjet.upbound.io/manual-intervention: "changes the spending limit of the organization"
+    upjet.upbound.io/manual-intervention: "needs an organization on the Launch or Scale plan, and changes its spending limit"
   labels:
     testing.upbound.io/example-name: organization-v1alpha1-spendinglimit
   name: example-spending-limit
