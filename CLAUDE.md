@@ -124,13 +124,15 @@ Then run `make generate` and write the examples for both scopes.
   its `metadata.name`, and no two files give the same `metadata.name` to a
   kind, because uptest applies the files of a run to one cluster. Namespaced
   examples live in `crossplane-system` and name a `ClusterProviderConfig`.
-- **Example project**: only `project.yaml` creates a `Project`, with
-  `orgId: ${data.neon_org_id}`. An example that needs a project sets
+- **Example project**: an example that needs a project sets
   `projectId: ${data.neon_project_id}`, the project kept for the tests, and
   one that needs a branch creates its own `Branch` there. uptest fills the
-  `${data.*}` values from its data source. Two examples set
-  `branchId: ${data.neon_branch_id}`, the default branch of that project,
-  for the reasons below: `snapshot.yaml` and `jwksurl.yaml`.
+  `${data.*}` values from its data source. Two examples create a `Project`
+  of their own, with `orgId: ${data.neon_org_id}`: `project.yaml`, and
+  `realtime.yaml` for the reason below. Two set
+  `branchId: ${data.neon_branch_id}`, the default branch of the project kept
+  for the tests, also for the reasons below: `snapshot.yaml` and
+  `jwksurl.yaml`.
 - **Neon constraints**: the examples work around five.
   - Neon creates a `Role` and a `Database` through the branch's compute, and
     refuses to enable Neon Auth on a branch without a read-write endpoint, so
@@ -146,7 +148,8 @@ Then run `make generate` and write the examples for both scopes.
     `jwksurl.yaml` therefore puts the JWKS URL and a `Role` for its role on
     the default branch.
   - `Realtime` turns on logical replication for the whole project, and Neon
-    can't turn it off again, so the project kept for the tests has it on.
+    can't turn it off again, so `realtime.yaml` creates a project of its own
+    with `enableLogicalReplication: true`.
 - **Manual intervention**: an example that needs setup outside the cluster
   has `upjet.upbound.io/manual-intervention` on every managed resource, with
   the reason as its value. uptest skips such a resource.

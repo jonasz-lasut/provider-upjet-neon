@@ -13,7 +13,9 @@ spec:
     branchIdSelector:
       matchLabels:
         testing.upbound.io/example-name: branch-v1alpha1-realtime
-    projectId: ${data.neon_project_id}
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-realtime
 ---
 apiVersion: branch.neon.crossplane.io/v1alpha1
 kind: Endpoint
@@ -28,7 +30,9 @@ spec:
     branchIdSelector:
       matchLabels:
         testing.upbound.io/example-name: branch-v1alpha1-realtime
-    projectId: ${data.neon_project_id}
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-realtime
     type: read_write
 ---
 apiVersion: branch.neon.crossplane.io/v1alpha1
@@ -42,4 +46,21 @@ metadata:
 spec:
   forProvider:
     name: example-realtime-branch
-    projectId: ${data.neon_project_id}
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-realtime
+---
+apiVersion: project.neon.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/realtime
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-realtime
+  name: example-realtime-project
+spec:
+  forProvider:
+    enableLogicalReplication: true
+    name: example-realtime-project
+    orgId: ${data.neon_org_id}
+    regionId: aws-us-east-2
