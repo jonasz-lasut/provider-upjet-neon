@@ -32,7 +32,7 @@ type DatabaseInitParameters struct {
 
 	// Database owner name.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Role
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	OwnerName *string `json:"ownerName,omitempty" tf:"owner_name,omitempty"`
 
 	// Reference to a Role in branch to populate ownerName.
@@ -95,7 +95,7 @@ type DatabaseParameters struct {
 
 	// Database owner name.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Role
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	OwnerName *string `json:"ownerName,omitempty" tf:"owner_name,omitempty"`
 

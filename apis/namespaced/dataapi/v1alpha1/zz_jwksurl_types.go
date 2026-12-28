@@ -50,7 +50,7 @@ type JWKSURLInitParameters struct {
 
 	// The roles the JWKS should be mapped to.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Role
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	RoleNames []*string `json:"roleNames,omitempty" tf:"role_names,omitempty"`
 
 	// References to Role in branch to populate roleNames.
@@ -128,7 +128,7 @@ type JWKSURLParameters struct {
 
 	// The roles the JWKS should be mapped to.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Role
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	RoleNames []*string `json:"roleNames,omitempty" tf:"role_names,omitempty"`
 

@@ -32,7 +32,7 @@ type AuthInitParameters struct {
 
 	// Database that holds the `neon_auth` schema. Defaults to the project's default database.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Database
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
 
 	// Reference to a Database in branch to populate databaseName.
@@ -155,7 +155,7 @@ type AuthParameters struct {
 
 	// Database that holds the `neon_auth` schema. Defaults to the project's default database.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Database
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
 

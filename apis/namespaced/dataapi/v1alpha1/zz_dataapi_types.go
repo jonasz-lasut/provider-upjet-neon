@@ -35,7 +35,7 @@ type DataAPIInitParameters struct {
 
 	// The database served by the Data API. Changes require replacement.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Database
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
 
 	// Reference to a Database in branch to populate databaseName.
@@ -138,7 +138,7 @@ type DataAPIParameters struct {
 
 	// The database served by the Data API. Changes require replacement.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Database
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	DatabaseName *string `json:"databaseName,omitempty" tf:"database_name,omitempty"`
 

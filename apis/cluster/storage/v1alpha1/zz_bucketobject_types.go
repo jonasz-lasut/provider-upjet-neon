@@ -29,7 +29,7 @@ type BucketObjectInitParameters struct {
 
 	// The Neon object storage bucket name
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/storage/v1alpha1.Bucket
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 
 	// Reference to a Bucket in storage to populate bucket.
@@ -143,7 +143,7 @@ type BucketObjectParameters struct {
 
 	// The Neon object storage bucket name
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/storage/v1alpha1.Bucket
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 

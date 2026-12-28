@@ -241,7 +241,7 @@ func (mg *Database) ResolveReferences(ctx context.Context, c client.Reader) erro
 
 	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.OwnerName),
-		Extract:      resource.ExtractParamPath("name", false),
+		Extract:      resource.ExtractParamPath("name", true),
 		Namespace:    mg.GetNamespace(),
 		Reference:    mg.Spec.ForProvider.OwnerNameRef,
 		Selector:     mg.Spec.ForProvider.OwnerNameSelector,
@@ -292,7 +292,7 @@ func (mg *Database) ResolveReferences(ctx context.Context, c client.Reader) erro
 
 	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.OwnerName),
-		Extract:      resource.ExtractParamPath("name", false),
+		Extract:      resource.ExtractParamPath("name", true),
 		Namespace:    mg.GetNamespace(),
 		Reference:    mg.Spec.InitProvider.OwnerNameRef,
 		Selector:     mg.Spec.InitProvider.OwnerNameSelector,
