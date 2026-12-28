@@ -21,6 +21,8 @@ const (
 	placeholderEndpointID  = "ep-crossplane-placeholder-00000000"
 	placeholderSnapshotID  = "snap-crossplane-placeholder-00000000"
 	placeholderOpaqueToken = "crossplane-placeholder"
+	// Neon rejects an OAuth client ID that isn't alphanumeric.
+	placeholderOAuthClientID = "crossplaneplaceholder"
 )
 
 // terraformPluginSDKExternalNameConfigs stays empty: the upstream provider
@@ -42,7 +44,7 @@ var terraformPluginSDKExternalNameConfigs = map[string]config.ExternalName{}
 var terraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName{
 	// Identified by an attribute Neon assigns.
 	"neon_api_key":            config.FrameworkResourceWithComputedIdentifier("id", placeholderAPIKeyID),
-	"neon_auth_oauth_client":  config.FrameworkResourceWithComputedIdentifier("client_id", placeholderOpaqueToken),
+	"neon_auth_oauth_client":  config.FrameworkResourceWithComputedIdentifier("client_id", placeholderOAuthClientID),
 	"neon_branch":             config.FrameworkResourceWithComputedIdentifier("id", placeholderBranchID),
 	"neon_endpoint":           config.FrameworkResourceWithComputedIdentifier("id", placeholderEndpointID),
 	"neon_org_api_key":        config.FrameworkResourceWithComputedIdentifier("id", placeholderAPIKeyID),
