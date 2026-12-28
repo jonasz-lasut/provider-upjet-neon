@@ -1,20 +1,94 @@
 # provider-upjet-neon
 
 `provider-upjet-neon` is a [Crossplane](https://crossplane.io/) provider for
-Neon, built with [Upjet](https://github.com/crossplane/upjet) on top of
-the Neon Terraform provider.
+[Neon](https://neon.com/). It's generated with
+[Upjet](https://github.com/crossplane/upjet) from the
+[Neon Terraform provider](https://github.com/neondatabase/terraform-provider-neon),
+which is linked into the provider binary: there's no Terraform CLI at runtime.
 
-Every resource is available in two flavors: cluster-scoped
-(`*.neon.crossplane.io`) and namespaced
-(`*.neon.m.crossplane.io`).
+Every resource exists twice: cluster-scoped in `<group>.neon.crossplane.io`
+and namespaced in `<group>.neon.m.crossplane.io`.
+
+| API group      | Kinds                                                                                                                 |
+|----------------|-----------------------------------------------------------------------------------------------------------------------|
+| `account`      | `APIKey`                                                                                                              |
+| `auth`         | `Auth`, `OAuthClient`, `OAuthProvider`, `OAuthServer`, `TrustedDomain`                                                |
+| `branch`       | `Branch`, `BackupSchedule`, `CustomDomain`, `Database`, `Endpoint`, `Realtime`, `Role`, `ServiceCredential`, `Snapshot` |
+| `dataapi`      | `DataAPI`, `JWKSURL`                                                                                                  |
+| `functions`    | `Function`, `Trigger`                                                                                                 |
+| `organization` | `APIKey`, `MemberRole`, `SpendingLimit`, `VPCEndpointAssignment`                                                      |
+| `project`      | `Project`, `MemberRole`, `Permission`, `VPCEndpointRestriction`                                                       |
+| `storage`      | `Bucket`, `BucketObject`                                                                                              |
+
+## Status
+
+All resources are `v1alpha1`. The examples validate against the CRDs and
+haven't run against the Neon API yet. No package is published yet.
+
+The Neon Terraform provider returns role passwords and connection URIs only
+through ephemeral resources, which Upjet doesn't generate. No managed resource
+writes them to a connection Secret.
 
 ## Getting started
 
-Install the provider with [`examples/install.yaml`](examples/install.yaml),
-create a credentials Secret and a ProviderConfig as shown in
-[`examples/cluster/providerconfig/`](examples/cluster/providerconfig/) or
-[`examples/namespaced/providerconfig/`](examples/namespaced/providerconfig/),
-then apply any example under `examples/`.
+Install the provider. Packages are published to
+`ghcr.io/jonasz-lasut/provider-upjet-neon`, and
+[docs/RELEASING.md](docs/RELEASING.md) explains the version numbers.
+
+```yaml
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: provider-upjet-neon
+spec:
+  package: ghcr.io/jonasz-lasut/provider-upjet-neon:v0.1.0-rc.5
+```
+
+Create a Secret that holds a Neon API key and a ProviderConfig that reads it:
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: example-creds
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  credentials: |
+    {
+      "api_key": "<Neon API key>"
+    }
+---
+apiVersion: neon.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      name: example-creds
+      namespace: crossplane-system
+      key: credentials
+```
+
+Then create a project:
+
+```yaml
+apiVersion: project.neon.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  name: example-project
+spec:
+  forProvider:
+    name: example-project
+    regionId: aws-us-east-2
+```
+
+[`examples/`](examples/) has more, for both scopes. A namespaced resource reads
+its credentials from a `ClusterProviderConfig` or from a `ProviderConfig` in its
+own namespace: see
+[`examples/namespaced/providerconfig/`](examples/namespaced/providerconfig/).
 
 ## Developing
 
@@ -25,9 +99,14 @@ make run        # run the provider out-of-cluster against the current kubeconfig
 make e2e        # deploy to a kind cluster and run the uptest end-to-end tests
 ```
 
-See [CLAUDE.md](CLAUDE.md) for the repository layout and the steps to add a resource.
+`provider internal diff-server` serves Upjet's plan service over gRPC. It
+computes plans from the resources in each request, without credentials and
+without calling the Neon API.
+
+[CLAUDE.md](CLAUDE.md) describes the repository layout and the steps to add a
+resource.
 
 ## Reporting issues
 
-Please open an [issue](https://github.com/jonasz-lasut/provider-upjet-neon/issues)
-for bug reports, feature requests, or questions.
+Open an [issue](https://github.com/jonasz-lasut/provider-upjet-neon/issues) for
+a bug report, a feature request or a question.
