@@ -132,8 +132,11 @@ Then run `make generate` and write the examples for both scopes.
   `realtime.yaml` for the reason below. Two set
   `branchId: ${data.neon_branch_id}`, the default branch of the project kept
   for the tests, also for the reasons below: `snapshot.yaml` and
-  `jwksurl.yaml`.
-- **Neon constraints**: the examples work around five.
+  `jwksurl.yaml`. Both `memberrole.yaml` files set
+  `memberId: ${data.neon_member_id}`, a member of the organization who isn't
+  an admin. That member can't be the grantee of a `Permission`: Neon refuses
+  a user who has access to the project through the organization.
+- **Neon constraints**: the examples work around six.
   - Neon creates a `Role` and a `Database` through the branch's compute, and
     refuses to enable Neon Auth on a branch without a read-write endpoint, so
     each of them on a `Branch` needs a read-write `Endpoint` on that branch
@@ -150,6 +153,10 @@ Then run `make generate` and write the examples for both scopes.
   - `Realtime` turns on logical replication for the whole project, and Neon
     can't turn it off again, so `realtime.yaml` creates a project of its own
     with `enableLogicalReplication: true`.
+  - Deleting a `MemberRole` of an organization only removes it from the
+    Terraform state, and the member keeps the role. The example therefore
+    sets `viewer`, the role the test member has, so a run changes no role
+    and never calls the update.
 - **Manual intervention**: an example that needs setup outside the cluster
   has `upjet.upbound.io/manual-intervention` on every managed resource, with
   the reason as its value. uptest skips such a resource.
@@ -175,10 +182,11 @@ Then run `make generate` and write the examples for both scopes.
 - `make uptest` / `make e2e` run examples against the Neon API on a kind
   cluster. `cluster/test/setup.sh` creates the credentials secret from
   `UPTEST_CLOUD_CREDENTIALS` and a default ProviderConfig of each scope.
-  `UPTEST_DATASOURCE_PATH` names a YAML file with three keys: `neon_org_id`,
-  `neon_project_id` (the project kept for the tests) and `neon_branch_id`
-  (its default branch). For a local run, keep `{"api_key": "<key>"}` in
-  `uptest.json` and the three keys as `key: value` lines in
+  `UPTEST_DATASOURCE_PATH` names a YAML file with four keys: `neon_org_id`,
+  `neon_project_id` (the project kept for the tests), `neon_branch_id` (its
+  default branch) and `neon_member_id` (a member of the organization with
+  the `viewer` role). For a local run, keep `{"api_key": "<key>"}` in
+  `uptest.json` and the four keys as `key: value` lines in
   `uptest-data.ini`, both in the repository root. Both files are
   git-ignored.
 
@@ -196,3 +204,6 @@ Then run `make generate` and write the examples for both scopes.
 - Run the cluster-scoped examples only: the namespaced ones are copies of
   them. Leave out every file that has a `manual-intervention` annotation:
   uptest skips its resources, and a run with nothing left to apply fails.
+- The plan of the test organization allows ten branches in a project, and
+  the examples that run unattended create thirteen in the project kept for
+  the tests. Run them in batches, one after the other.

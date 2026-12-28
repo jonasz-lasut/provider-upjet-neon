@@ -24,8 +24,10 @@ and namespaced in `<group>.neon.m.crossplane.io`.
 
 All resources are `v1alpha1`. No package is published yet.
 
-Nineteen kinds have been created, imported and deleted against the Neon API.
-The other ten haven't run against it:
+Twenty kinds have been created, imported and deleted against the Neon API.
+`organization.MemberRole` passed the same test with the role its member
+already had, so the call that sets a role hasn't run. The other eight haven't
+run against it:
 
 | Kind                                                                   | Why it hasn't run                                                                     |
 |------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
@@ -33,9 +35,9 @@ The other ten haven't run against it:
 | `branch.CustomDomain`                                                  | Needs a domain with DNS records under the tester's control, and a deployed `Function` |
 | `functions.Function`                                                   | Reads its ZIP archive from a path in the provider pod                                 |
 | `functions.Trigger`                                                    | Needs a deployed `Function`                                                           |
-| `organization.MemberRole`, `organization.SpendingLimit`                | They change the organization the tests run in                                         |
+| `organization.SpendingLimit`                                           | Neon answered `Spending limits are available on non-free plans`                       |
 | `organization.VPCEndpointAssignment`, `project.VPCEndpointRestriction` | Need an AWS VPC endpoint                                                              |
-| `project.MemberRole`, `project.Permission`                             | Need a second Neon user                                                               |
+| `project.Permission`                                                   | Needs a Neon user who isn't a member of the organization                              |
 
 The Neon Terraform provider returns role passwords and connection URIs only
 through ephemeral resources, which Upjet doesn't generate. No managed resource
@@ -44,6 +46,10 @@ writes them to a connection Secret.
 A `Function` reads its source from a ZIP archive at a path inside the provider
 pod, named by `zipFilePathSecretRef`. The provider has no other way to supply
 the source.
+
+Deleting an `organization.MemberRole` doesn't change the member's role back:
+the member keeps the role the resource set. Neon refuses a `Permission` for a
+user who is a member of the project's organization.
 
 A `JWKSURL` makes Neon create every role in `roleNames` that's missing, on the
 branch of the JWKS URL and on the default branch, and Neon keeps those roles
