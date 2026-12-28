@@ -7,25 +7,31 @@ package config
 import (
 	fwprovider "github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	neonprovider "github.com/neondatabase/terraform-provider-neon/provider"
 )
 
 // The upstream Terraform provider is linked into this binary and driven
-// in-process by upjet: there is no terraform CLI at runtime. Return the
-// upstream constructors from the two functions below. An upstream provider
-// written against only one of the two plugin libraries leaves the other
-// function returning nil.
+// in-process by upjet: there is no terraform CLI at runtime. The Neon
+// provider is written against terraform-plugin-framework only, so the SDKv2
+// constructor stays nil.
 //
 // Both functions are called once per scope (cluster and namespaced), so each
 // call must return a fresh provider instance.
 
-// sdkProvider returns the upstream terraform-plugin-sdk/v2 provider,
-// for example `return upstream.Provider()`.
-func sdkProvider() *schema.Provider { //nolint:unparam // scaffold placeholder until the upstream provider is wired in
+// upstreamProviderVersion is the version the upstream provider reports in the
+// User-Agent of every Neon API call. Keep it in sync with
+// TERRAFORM_PROVIDER_VERSION in the Makefile and the module version in go.mod.
+const upstreamProviderVersion = "0.19.0-beta.5"
+
+// sdkProvider returns the upstream terraform-plugin-sdk/v2 provider. The
+// Neon provider implements no SDKv2 resources.
+func sdkProvider() *schema.Provider { //nolint:unparam // the upstream provider has no SDKv2 half
 	return nil
 }
 
-// frameworkProvider returns the upstream terraform-plugin-framework provider,
-// for example `return upstream.New()()`.
-func frameworkProvider() fwprovider.Provider { //nolint:unparam // scaffold placeholder until the upstream provider is wired in
-	return nil
+// frameworkProvider returns a fresh instance of the upstream
+// terraform-plugin-framework provider through the constructor the upstream
+// module exports.
+func frameworkProvider() fwprovider.Provider {
+	return neonprovider.New(upstreamProviderVersion)()
 }

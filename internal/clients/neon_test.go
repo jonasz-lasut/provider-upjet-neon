@@ -4,7 +4,9 @@ import (
 	"context"
 	"testing"
 
+	"github.com/crossplane/crossplane-runtime/v2/pkg/errors"
 	rtfake "github.com/crossplane/crossplane-runtime/v2/pkg/resource/fake"
+	"github.com/crossplane/crossplane-runtime/v2/pkg/test"
 	xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 	"github.com/google/go-cmp/cmp"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -17,6 +19,7 @@ import (
 const (
 	exampleNamespace          = "team-a"
 	defaultProviderConfigName = "default"
+	exampleAPIKey             = "napi_example"
 )
 
 func TestResolveNamespacedSpec(t *testing.T) {
@@ -107,28 +110,44 @@ func TestBuildConfiguration(t *testing.T) {
 		creds map[string]any
 	}
 
+	type want struct {
+		cfg map[string]any
+		err error
+	}
+
 	cases := map[string]struct {
 		args args
-		want map[string]any
+		want want
 	}{
-		"NonEmptyValuesPassThrough": {
-			args: args{creds: map[string]any{"token": "t-1", "insecure": true, "retries": float64(3)}},
-			want: map[string]any{"token": "t-1", "insecure": true, "retries": float64(3)},
+		"APIKeyPassesThrough": {
+			args: args{creds: map[string]any{keyAPIKey: exampleAPIKey}},
+			want: want{cfg: map[string]any{keyAPIKey: exampleAPIKey}},
 		},
-		"EmptyAndNilValuesDropped": {
-			args: args{creds: map[string]any{"token": "t-1", "endpoint": "", "region": nil}},
-			want: map[string]any{"token": "t-1"},
+		"UnknownKeysDropped": {
+			args: args{creds: map[string]any{keyAPIKey: exampleAPIKey, "endpoint": "https://example.org", "retries": float64(3)}},
+			want: want{cfg: map[string]any{keyAPIKey: exampleAPIKey}},
+		},
+		"EmptyAPIKey": {
+			args: args{creds: map[string]any{keyAPIKey: ""}},
+			want: want{err: errors.New(errMissingAPIKey)},
+		},
+		"NonStringAPIKey": {
+			args: args{creds: map[string]any{keyAPIKey: float64(1)}},
+			want: want{err: errors.New(errMissingAPIKey)},
 		},
 		"NoCredentials": {
 			args: args{creds: map[string]any{}},
-			want: map[string]any{},
+			want: want{err: errors.New(errMissingAPIKey)},
 		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			got := buildConfiguration(tc.args.creds)
-			if diff := cmp.Diff(tc.want, got); diff != "" {
+			got, err := buildConfiguration(tc.args.creds)
+			if diff := cmp.Diff(tc.want.err, err, test.EquateErrors()); diff != "" {
+				t.Errorf("buildConfiguration() error mismatch (-want +got):\n%s", diff)
+			}
+			if diff := cmp.Diff(tc.want.cfg, got); diff != "" {
 				t.Errorf("buildConfiguration() mismatch (-want +got):\n%s", diff)
 			}
 		})

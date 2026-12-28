@@ -30,6 +30,7 @@ const (
 	errExtractCredentials   = "cannot extract credentials"
 	errUnmarshalCredentials = "cannot unmarshal neon credentials as JSON"
 	errConfigureSDKProvider = "cannot configure the Neon SDKv2 provider"
+	errMissingAPIKey        = "the credentials must contain a non-empty \"api_key\" key"
 )
 
 // sdkConfigureMu serializes configuration of the shared SDKv2 provider, whose
@@ -58,8 +59,13 @@ func TerraformSetupBuilder(sdkProvider *schema.Provider, fwProvider fwprovider.P
 			return terraform.Setup{}, errors.Wrap(err, errUnmarshalCredentials)
 		}
 
+		configuration, err := buildConfiguration(creds)
+		if err != nil {
+			return terraform.Setup{}, err
+		}
+
 		setup := terraform.Setup{
-			Configuration:     buildConfiguration(creds),
+			Configuration:     configuration,
 			FrameworkProvider: fwProvider,
 		}
 		if isSDKv2Resource(sdkProvider, mg) {
@@ -73,21 +79,22 @@ func TerraformSetupBuilder(sdkProvider *schema.Provider, fwProvider fwprovider.P
 	}
 }
 
+// keyAPIKey is the credentials JSON key that maps onto the api_key argument,
+// the only argument of the upstream provider block.
+const keyAPIKey = "api_key"
+
 // buildConfiguration maps the credentials JSON onto the upstream provider's
-// configuration block. Every key with a non-empty value is passed through
-// verbatim, so the keys and value types of the credentials secret must match
-// the provider block's arguments. Narrow this down to the arguments the
-// upstream provider accepts, and validate the required ones, once the
-// provider is wired in.
-func buildConfiguration(creds map[string]any) map[string]any {
-	cfg := make(map[string]any, len(creds))
-	for k, v := range creds {
-		if v == nil || v == "" {
-			continue
-		}
-		cfg[k] = v
+// configuration block. Keys the provider block does not know are dropped.
+// The API key is required here although the provider block marks it
+// optional: without it the upstream provider reads NEON_API_KEY from the
+// environment of the provider pod, which would let one key serve every
+// ProviderConfig.
+func buildConfiguration(creds map[string]any) (map[string]any, error) {
+	key, ok := creds[keyAPIKey].(string)
+	if !ok || key == "" {
+		return nil, errors.New(errMissingAPIKey)
 	}
-	return cfg
+	return map[string]any{keyAPIKey: key}, nil
 }
 
 // isSDKv2Resource reports whether the managed resource is implemented by the

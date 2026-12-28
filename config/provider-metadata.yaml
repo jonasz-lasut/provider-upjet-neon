@@ -1,40 +1,1670 @@
-name: hashicorp/null
+name: neondatabase/neon
 resources:
-    null_resource:
+    neon_api_key:
         subCategory: ""
-        description: The null_resource resource implements the standard resource lifecycle but takes no further action. On Terraform 1.4 and later, use the terraform_data resource type https://developer.hashicorp.com/terraform/language/resources/terraform-data instead. Terraform 1.9 and later support the moved configuration block from null_resource to terraform_data. The triggers argument allows specifying an arbitrary set of values that, when changed, will cause the resource to be replaced.
-        name: null_resource
-        title: null_resource Resource - terraform-provider-null
+        description: A key to access the Neon API.
+        name: neon_api_key
+        title: neon_api_key Resource - terraform-provider-neon
         examples:
-            - name: cluster
+            - name: example
               manifest: |-
                 {
-                  "connection": [
+                  "name": "foo"
+                }
+        argumentDocs:
+            id: (String) The API key ID.
+            key: (String, Sensitive) The generated 64-bit token required to access the Neon API.
+            name: (String) The name of the API Key.
+        importStatements: []
+    neon_auth:
+        subCategory: ""
+        description: Enables Neon Auth (Managed Better Auth) on a branch and manages its sign-in settings. Neon cannot enable Neon Auth again on a branch where it was disabled, so destroying or replacing this resource rules out Neon Auth on that branch.
+        name: neon_auth
+        title: neon_auth Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "allow_localhost": false,
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "email_and_password": {
+                    "email_verification_method": "link",
+                    "require_email_verification": true
+                  },
+                  "email_provider": {
+                    "host": "smtp.resend.com",
+                    "password": "${var.smtp_password}",
+                    "port": 587,
+                    "sender_email": "auth@example.com",
+                    "sender_name": "Example",
+                    "type": "standard",
+                    "username": "resend"
+                  },
+                  "lifecycle": [
                     {
-                      "host": "${element(aws_instance.cluster[*].public_ip, 0)}"
+                      "prevent_destroy": true
                     }
                   ],
-                  "provisioner": {
-                    "remote-exec": [
-                      {
-                        "inline": [
-                          "bootstrap-cluster.sh ${join(\" \",\n      aws_instance.cluster[*].private_ip)}"
-                        ]
-                      }
-                    ]
+                  "magic_link": {
+                    "enabled": true,
+                    "expires_in": 15
                   },
-                  "triggers": {
-                    "cluster_instance_ids": "${join(\",\", aws_instance.cluster[*].id)}"
+                  "organization": {
+                    "creator_role": "admin",
+                    "enabled": true
+                  },
+                  "project_id": "${neon_project.example.id}",
+                  "webhook": {
+                    "enabled": true,
+                    "enabled_events": [
+                      "user.created"
+                    ],
+                    "url": "https://example.com/neon-auth"
                   }
                 }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
               dependencies:
-                aws_instance.cluster: |-
+                neon_project.example: |-
                     {
-                      "ami": "ami-0dcc1e21636832c5d",
-                      "count": 3,
-                      "instance_type": "m5.large"
+                      "name": "app",
+                      "region_id": "aws-us-east-2"
                     }
         argumentDocs:
-            id: (String) This is set to a random value at create time.
-            triggers: (Map of String) A map of arbitrary strings that, when changed, will force the null resource to be replaced, re-running any associated provisioners.
+            allow_localhost: (Boolean) Whether sign-in redirects to localhost are allowed. Neon enables it by default.
+            auth_provider: (String) Auth provider. Always better_auth.
+            auth_provider_project_id: (String) Project ID assigned by the auth provider.
+            auto_sign_in_after_verification: (Boolean) Whether users are signed in automatically after verifying their email address.
+            base_url: (String) Base URL of the Neon Auth service, used as NEON_AUTH_BASE_URL.
+            branch_id: (String) Branch ID.
+            created_at: (String) When Neon Auth was enabled, in RFC 3339 format.
+            creator_role: '(String) Role of the user who creates an organization: owner has full control, admin manages members and settings.'
+            database_name: (String) Database that holds the neon_auth schema. Defaults to the project's default database.
+            delete_data_on_destroy: (Boolean) Whether destroying the resource also drops the neon_auth schema with its users and sessions.
+            disable_sign_up: (Boolean) Whether new users can't sign up with email and password.
+            email_and_password: (Attributes) Email and password sign-in. Settings left out keep their current value on Neon. (see below for nested schema)
+            email_provider: (Attributes) Email server that sends verification, sign-in, and invitation emails. Settings left out keep their current value on Neon. (see below for nested schema)
+            email_verification_method: '(String) How email addresses are verified: otp sends a one-time password, link sends a verification link. link needs a custom email provider.'
+            enabled: (Boolean) Whether users can sign in with email and password. Neon enables it by default.
+            enabled_events: '(Set of String) Events that call the webhook: user.before_create, user.created, send.otp, send.magic_link, organization.invitation.created, organization.invitation.accepted, and phone_number.verified.'
+            expires_in: (Number) Minutes until a magic link expires, from 5 to 1440.
+            host: (String) SMTP server hostname.
+            id: (String) <project_id>/<branch_id>.
+            jwks_url: (String) URL of the JWKS endpoint that verifies the issued JWTs.
+            magic_link: (Attributes) Passwordless sign-in with a link sent by email. Settings left out keep their current value on Neon. (see below for nested schema)
+            membership_limit: (Number) Maximum number of members per organization.
+            organization: (Attributes) Organizations of users within Neon Auth, separate from Neon organizations. Settings left out keep their current value on Neon. (see below for nested schema)
+            organization_limit: (Number) Maximum number of organizations a user can create or join.
+            otp_expires_in: (Number) Seconds until a one-time password expires, from 60 to 600.
+            owned_by: '(String) Owner of the auth provider project: neon or user.'
+            password: (String, Sensitive) SMTP password. Neon doesn't return it, so Terraform can't detect a password changed outside Terraform.
+            phone_number: (Attributes) Sign-in with a one-time password sent to a phone number. Settings left out keep their current value on Neon. (see below for nested schema)
+            port: (Number) SMTP server port, such as 587.
+            project_id: (String) Project ID.
+            require_email_verification: (Boolean) Whether users must verify their email address before they can sign in.
+            revoke_sessions_on_password_reset: (Boolean) Whether a password reset revokes all of the user's sessions.
+            send_invitation_email: (Boolean) Whether invited users receive an email with a link to accept the invitation.
+            send_verification_email_on_sign_in: (Boolean) Whether a verification email is sent when a user with an unverified email address signs in.
+            send_verification_email_on_sign_up: (Boolean) Whether a verification email is sent when a user signs up.
+            sender_email: (String) Address emails are sent from.
+            sender_name: (String) Sender name shown on emails.
+            timeout_seconds: (Number) Seconds Neon Auth waits for the webhook to respond, from 1 to 10.
+            type: (String) shared sends from Neon's email server, the default. standard sends through your SMTP server and needs host, port, username, password, sender_email, and sender_name.
+            url: (String) HTTPS URL that receives the event payloads.
+            username: (String) SMTP username.
+            webhook: (Attributes) Webhook that Neon Auth calls on user, email, organization, and phone number events. Settings left out keep their current value on Neon. (see below for nested schema)
+        importStatements: []
+    neon_auth_oauth_client:
+        subCategory: ""
+        description: Registers an OAuth client with the Neon Auth OAuth server on a branch. Requires
+        name: neon_auth_oauth_client
+        title: neon_auth_oauth_client Resource - terraform-provider-neon
+        examples:
+            - name: browser
+              manifest: |-
+                {
+                  "branch_id": "${neon_auth_oauth_server.example.branch_id}",
+                  "name": "Browser app",
+                  "project_id": "${neon_auth_oauth_server.example.project_id}",
+                  "redirect_uris": [
+                    "https://app.example.com/callback"
+                  ],
+                  "resources": [
+                    "https://api.example.com"
+                  ],
+                  "type": "public"
+                }
+              references:
+                branch_id: neon_auth_oauth_server.example.branch_id
+                project_id: neon_auth_oauth_server.example.project_id
+              dependencies:
+                neon_auth.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_auth_oauth_server.example: |-
+                    {
+                      "branch_id": "${neon_auth.example.branch_id}",
+                      "consent_page": "https://app.example.com/consent",
+                      "depends_on": [
+                        "${neon_auth_trusted_domain.app}"
+                      ],
+                      "login_page": "https://app.example.com/login",
+                      "project_id": "${neon_auth.example.project_id}",
+                      "resources": [
+                        "https://api.example.com"
+                      ]
+                    }
+                neon_auth_trusted_domain.app: |-
+                    {
+                      "branch_id": "${neon_auth.example.branch_id}",
+                      "domain": "https://app.example.com",
+                      "project_id": "${neon_auth.example.project_id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "app",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: backend
+              manifest: |-
+                {
+                  "branch_id": "${neon_auth_oauth_server.example.branch_id}",
+                  "name": "Backend",
+                  "project_id": "${neon_auth_oauth_server.example.project_id}",
+                  "redirect_uris": [
+                    "https://app.example.com/backend/callback"
+                  ],
+                  "resources": [
+                    "https://api.example.com"
+                  ],
+                  "type": "confidential"
+                }
+              references:
+                branch_id: neon_auth_oauth_server.example.branch_id
+                project_id: neon_auth_oauth_server.example.project_id
+              dependencies:
+                neon_auth.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_auth_oauth_server.example: |-
+                    {
+                      "branch_id": "${neon_auth.example.branch_id}",
+                      "consent_page": "https://app.example.com/consent",
+                      "depends_on": [
+                        "${neon_auth_trusted_domain.app}"
+                      ],
+                      "login_page": "https://app.example.com/login",
+                      "project_id": "${neon_auth.example.project_id}",
+                      "resources": [
+                        "https://api.example.com"
+                      ]
+                    }
+                neon_auth_trusted_domain.app: |-
+                    {
+                      "branch_id": "${neon_auth.example.branch_id}",
+                      "domain": "https://app.example.com",
+                      "project_id": "${neon_auth.example.project_id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "app",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            branch_id: (String) Branch ID.
+            client_id: (String) OAuth client ID.
+            client_secret: (String, Sensitive) Client secret of a confidential client. Neon returns it only when the client is created, so it is null for public clients and after an import.
+            disabled: (Boolean) Whether the client is disabled.
+            id: (String) <project_id>/<branch_id>/<client_id>.
+            name: (String) Display name of the client.
+            project_id: (String) Project ID.
+            redirect_uris: '(Set of String) Redirect URIs the client may use: https, or http on loopback hosts when neon_auth.allow_localhost is on.'
+            resources: (Set of String) Protected resources the client is linked to. Each must be in neon_auth_oauth_server.resources; removing a resource there unlinks it from the client.
+            skip_consent: (Boolean) Whether users are not asked for consent when they authorize the client.
+            type: (String) confidential clients authenticate with a client secret; public clients, such as browser and mobile apps, have none. Changing it replaces the client.
+        importStatements: []
+    neon_auth_oauth_provider:
+        subCategory: ""
+        description: Configures an OAuth provider for Neon Auth on a branch with your own OAuth app credentials. Requires
+        name: neon_auth_oauth_provider
+        title: neon_auth_oauth_provider Resource - terraform-provider-neon
+        examples:
+            - name: github
+              manifest: |-
+                {
+                  "branch_id": "${neon_auth.example.branch_id}",
+                  "client_id": "${var.github_client_id}",
+                  "client_secret": "${var.github_client_secret}",
+                  "project_id": "${neon_auth.example.project_id}",
+                  "provider_id": "github"
+                }
+              references:
+                branch_id: neon_auth.example.branch_id
+                client_id: var.github_client_id
+                client_secret: var.github_client_secret
+                project_id: neon_auth.example.project_id
+              dependencies:
+                neon_auth.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "app",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: apple
+              manifest: |-
+                {
+                  "apple_key_id": "${var.apple_key_id}",
+                  "apple_team_id": "${var.apple_team_id}",
+                  "branch_id": "${neon_auth.example.branch_id}",
+                  "client_id": "${var.apple_services_id}",
+                  "client_secret": "${file(\"${path.module}/AuthKey.p8\")}",
+                  "project_id": "${neon_auth.example.project_id}",
+                  "provider_id": "apple"
+                }
+              references:
+                apple_key_id: var.apple_key_id
+                apple_team_id: var.apple_team_id
+                branch_id: neon_auth.example.branch_id
+                client_id: var.apple_services_id
+                project_id: neon_auth.example.project_id
+              dependencies:
+                neon_auth.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "app",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            apple_key_id: (String) Key ID of the Sign in with Apple private key. Required for apple.
+            apple_team_id: (String) Apple Developer Team ID. Required for apple.
+            branch_id: (String) Branch ID.
+            client_id: (String) Client ID of your OAuth app.
+            client_secret: (String, Sensitive) Client secret of your OAuth app; for apple, the contents of the .p8 private key. Neon only returns it masked, so a change made outside Terraform is not detected.
+            id: (String) <project_id>/<branch_id>/<provider_id>.
+            microsoft_tenant_id: (String) Tenant that microsoft sign-in is restricted to. Neon cannot remove a tenant, so removing it replaces the provider.
+            project_id: (String) Project ID.
+            provider_id: '(String) OAuth provider: google, github, microsoft, vercel, or apple. Neon enables google with shared development keys when Neon Auth is enabled; this resource replaces them with yours.'
+            type: (String) standard once your credentials are set.
+        importStatements: []
+    neon_auth_oauth_server:
+        subCategory: ""
+        description: Turns Neon Auth on a branch into an OAuth 2.1 authorization server for your own apps, which
+        name: neon_auth_oauth_server
+        title: neon_auth_oauth_server Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "branch_id": "${neon_auth.example.branch_id}",
+                  "consent_page": "https://app.example.com/consent",
+                  "depends_on": [
+                    "${neon_auth_trusted_domain.app}"
+                  ],
+                  "login_page": "https://app.example.com/login",
+                  "project_id": "${neon_auth.example.project_id}",
+                  "resources": [
+                    "https://api.example.com"
+                  ]
+                }
+              references:
+                branch_id: neon_auth.example.branch_id
+                project_id: neon_auth.example.project_id
+              dependencies:
+                neon_auth.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_auth_trusted_domain.app: |-
+                    {
+                      "branch_id": "${neon_auth.example.branch_id}",
+                      "domain": "https://app.example.com",
+                      "project_id": "${neon_auth.example.project_id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "app",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            branch_id: (String) Branch ID.
+            consent_page: (String) URL of the page that authorization requests redirect to for consent.
+            id: (String) <project_id>/<branch_id>.
+            login_page: (String) URL of the page that authorization requests redirect to for sign-in.
+            project_id: (String) Project ID.
+            resources: (Set of String) Absolute URLs of the protected resources that clients can be linked to. Issued access tokens carry the resource as their audience. Removing a resource unlinks it from every client.
+        importStatements: []
+    neon_auth_trusted_domain:
+        subCategory: ""
+        description: Adds a domain that Neon Auth on a branch accepts as a redirect target. Requires
+        name: neon_auth_trusted_domain
+        title: neon_auth_trusted_domain Resource - terraform-provider-neon
+        examples:
+            - name: app
+              manifest: |-
+                {
+                  "branch_id": "${neon_auth.example.branch_id}",
+                  "domain": "https://app.example.com",
+                  "project_id": "${neon_auth.example.project_id}"
+                }
+              references:
+                branch_id: neon_auth.example.branch_id
+                project_id: neon_auth.example.project_id
+              dependencies:
+                neon_auth.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "app",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            branch_id: (String) Branch ID.
+            domain: (String) Origin to trust, for example https://app.example.com.
+            id: (String) <project_id>/<branch_id>/<domain>.
+            project_id: (String) Project ID.
+        importStatements: []
+    neon_branch:
+        subCategory: ""
+        description: 'Project Branch. See details: https://neon.tech/docs/introduction/branching/'
+        name: neon_branch
+        title: neon_branch Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "name": "bar",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+            - name: protected
+              manifest: |-
+                {
+                  "name": "baz",
+                  "project_id": "${neon_project.example.id}",
+                  "protected": true
+                }
+              references:
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+            - name: parent
+              manifest: |-
+                {
+                  "name": "foo",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+            - name: child
+              manifest: |-
+                {
+                  "name": "bar",
+                  "parent_id": "${neon_branch.parent.id}",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                parent_id: neon_branch.parent.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+        argumentDocs:
+            default: (Boolean) Default branch flag.
+            id: (String) Branch ID.
+            logical_size: (Number) Branch logical size in bytes.
+            name: (String) Branch name.
+            parent_id: (String) Parent branch ID.
+            parent_lsn: (String) Parent branch Log Sequence Number (LSN).
+            parent_timestamp: (Number) Parent branch point-in-time timestamp in Unix seconds. Zero when not provided by the API.
+            project_id: (String) Project ID.
+            protected: (Boolean) Protected branch flag.
+        importStatements: []
+    neon_branch_backup_schedule:
+        subCategory: ""
+        description: Manages the automatic snapshot backup schedule for a Neon branch.
+        name: neon_branch_backup_schedule
+        title: neon_branch_backup_schedule Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "project_id": "${neon_project.example.id}",
+                  "schedule": [
+                    {
+                      "day": 1,
+                      "frequency": "weekly",
+                      "hour": 4,
+                      "retention_seconds": "${86400 * 7}"
+                    },
+                    {
+                      "frequency": "daily",
+                      "hour": 4,
+                      "retention_seconds": 86400
+                    },
+                    {
+                      "day": 1,
+                      "frequency": "monthly",
+                      "hour": 4,
+                      "retention_seconds": "${86400 * 30}"
+                    },
+                    {
+                      "day": 2,
+                      "frequency": "monthly",
+                      "hour": 4,
+                      "retention_seconds": "${86400 * 30}"
+                    }
+                  ]
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+        argumentDocs:
+            branch_id: (String) The Neon branch ID. Changing it replaces the schedule.
+            day: (Number) Day of the week or month, when applicable.
+            frequency: '(String) Snapshot frequency: daily, weekly, or monthly.'
+            hour: (Number) Hour of the day (0-23), when applicable.
+            id: (String) The ID of the backup schedule.
+            month: (Number) Month of the year (1-12), when applicable.
+            project_id: (String) The Neon project ID. Changing it replaces the schedule.
+            retention_seconds: (Number) How long to retain scheduled snapshots, in seconds. The maximum and default is 3024000 (35 days).
+            schedule: (Attributes List) Snapshot frequencies configured for the branch. (see below for nested schema)
+        importStatements: []
+    neon_branch_realtime:
+        subCategory: ""
+        description: Enables Neon Realtime on a branch. Deleting the resource disables Realtime and discards the branch's shared secret. Child branches inherit Realtime from their parent when they are created.
+        name: neon_branch_realtime
+        title: neon_branch_realtime Resource - terraform-provider-neon
+        examples:
+            - name: this
+              manifest: |-
+                {
+                  "allowed_origins": [
+                    "https://app.example.com"
+                  ],
+                  "branch_id": "${neon_project.realtime.default_branch_id}",
+                  "project_id": "${neon_project.realtime.id}"
+                }
+              references:
+                branch_id: neon_project.realtime.default_branch_id
+                project_id: neon_project.realtime.id
+              dependencies:
+                neon_project.realtime: |-
+                    {
+                      "enable_logical_replication": true,
+                      "name": "realtime-example",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            allowed_origins: (List of String) Browser origins allowed to connect, such as https://app.example.com. An empty list, or ["*"], allows any origin. When omitted, the branch keeps its current or inherited origins.
+            branch_id: (String) Branch ID. Changes require replacement.
+            id: '(String) Resource identity and import ID: <project_id>/<branch_id>.'
+            invocation_url: (String) URL that clients connect to.
+            project_id: (String) Project ID. Changes require replacement.
+        importStatements: []
+    neon_bucket:
+        subCategory: ""
+        description: Creates and manages a branchable object storage bucket on a Neon branch.
+        name: neon_bucket
+        title: neon_bucket Resource - terraform-provider-neon
+        examples:
+            - name: private
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "name": "foo",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: public
+              manifest: |-
+                {
+                  "access_level": "public_read",
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "name": "bar",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            access_level: (String) Access level for the bucket. Defaults to private. Set to public_read to allow anonymous GetObject/HeadObject on objects in this bucket.
+            branch_id: (String) The Neon branch ID
+            id: (String) The bucket resource ID.
+            name: (String) The bucket name.
+            project_id: (String) The Neon project ID
+            region: (String) The AWS region for this branch's object storage.
+            s3_endpoint: (String) The S3-compatible endpoint URL for this branch.
+        importStatements: []
+    neon_bucket_object:
+        subCategory: ""
+        description: Manages an object in a Neon branchable object storage bucket.
+        name: neon_bucket_object
+        title: neon_bucket_object Resource - terraform-provider-neon
+        examples:
+            - name: from_content
+              manifest: |-
+                {
+                  "branch_id": "${neon_bucket.example.branch_id}",
+                  "bucket": "${neon_bucket.example.name}",
+                  "content": "Hello, World!",
+                  "content_type": "text/plain",
+                  "key": "hello.txt",
+                  "project_id": "${neon_bucket.example.project_id}"
+                }
+              references:
+                branch_id: neon_bucket.example.branch_id
+                bucket: neon_bucket.example.name
+                project_id: neon_bucket.example.project_id
+              dependencies:
+                neon_bucket.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "name": "foo",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: from_content_base64
+              manifest: |-
+                {
+                  "branch_id": "${neon_bucket.example.branch_id}",
+                  "bucket": "${neon_bucket.example.name}",
+                  "content_base64": "${base64encode(\"Hello, World!\")}",
+                  "key": "hello_base64.txt",
+                  "project_id": "${neon_bucket.example.project_id}"
+                }
+              references:
+                branch_id: neon_bucket.example.branch_id
+                bucket: neon_bucket.example.name
+                project_id: neon_bucket.example.project_id
+              dependencies:
+                neon_bucket.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "name": "foo",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: from_file
+              manifest: |-
+                {
+                  "branch_id": "${neon_bucket.example.branch_id}",
+                  "bucket": "${neon_bucket.example.name}",
+                  "key": "object",
+                  "project_id": "${neon_bucket.example.project_id}",
+                  "source": "/path/to/file"
+                }
+              references:
+                branch_id: neon_bucket.example.branch_id
+                bucket: neon_bucket.example.name
+                project_id: neon_bucket.example.project_id
+              dependencies:
+                neon_bucket.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "name": "foo",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: from_tracked_file
+              manifest: |-
+                {
+                  "branch_id": "${neon_bucket.example.branch_id}",
+                  "bucket": "${neon_bucket.example.name}",
+                  "key": "tracked-object",
+                  "project_id": "${neon_bucket.example.project_id}",
+                  "source": "${data.local_file.source.filename}",
+                  "trigger": "${data.local_file.source.content_md5}"
+                }
+              references:
+                branch_id: neon_bucket.example.branch_id
+                bucket: neon_bucket.example.name
+                project_id: neon_bucket.example.project_id
+                source: data.local_file.source.filename
+                trigger: data.local_file.source.content_md5
+              dependencies:
+                neon_bucket.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "name": "foo",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: folder
+              manifest: |-
+                {
+                  "branch_id": "${neon_bucket.example.branch_id}",
+                  "bucket": "${neon_bucket.example.name}",
+                  "is_directory": true,
+                  "key": "folder",
+                  "project_id": "${neon_bucket.example.project_id}"
+                }
+              references:
+                branch_id: neon_bucket.example.branch_id
+                bucket: neon_bucket.example.name
+                project_id: neon_bucket.example.project_id
+              dependencies:
+                neon_bucket.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "name": "foo",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            branch_id: (String) The Neon branch ID
+            bucket: (String) The Neon object storage bucket name
+            content: |-
+                (String, Sensitive) The content of the object.
+                Note that the value is stored in the Terraform plan and state; use "source" to keep file contents out of them.
+                It conflicts with "content_base64", "source".
+            content_base64: |-
+                (String, Sensitive) The base64-encoded content of the object.
+                Note that the value is stored in the Terraform plan and state; use "source" to keep file contents out of them.
+                It conflicts with "content" and "source".
+            content_length: (Number) The object size in bytes.
+            content_type: (String) The MIME type of the object.
+            etag: (String) The object's entity tag (content hash).
+            id: '(String) Object state ID: <project_id>/<branch_id>//.'
+            is_directory: (Boolean) Set to true to provision a "folder". Note that it conflicts with "content", "content_base64", "source".
+            key: (String) The object key.
+            project_id: (String) The Neon project ID
+            source: |-
+                (String) The absolute path to the the object's content.
+                It conflicts with "content" and "content_base64".
+            trigger: |-
+                (String) The provider-computed md5 check sum of the object, or user-provided string
+                that is used as a trigger to re-upload the object.
+        importStatements: []
+    neon_custom_branch_domain:
+        subCategory: ""
+        description: Manages custom domains for a project's branch.
+        name: neon_custom_branch_domain
+        title: neon_custom_branch_domain Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "domain": "example.com",
+                  "entity_id": "${neon_function.example.slug}",
+                  "entity_type": "function",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                entity_id: neon_function.example.slug
+                project_id: neon_project.example.id
+              dependencies:
+                neon_function.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "environment_variables": {
+                        "LOG_LEVEL": "info"
+                      },
+                      "name": "hello",
+                      "project_id": "${neon_project.example.id}",
+                      "runtime": "nodejs24",
+                      "slug": "hello",
+                      "zip_file_path": "path/to/your/function/deployment.zip"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            branch_id: (String) The branch ID.
+            cname_target: (String) The CNAME target provided by Neon to configure DNS for the custom domain to point to the resource, e.g., Neon function.
+            domain: (String) The custom domain.
+            entity_id: (String) The target entity's identifier within the branch. For function this is the function slug (which must already exist on the branch).
+            entity_type: '(String) The kind of branch entity the domain targets. Possible values: "function".'
+            id: (String) The custom branch domain ID.
+            project_id: (String) The Neon project ID.
+        importStatements: []
+    neon_data_api:
+        subCategory: ""
+        description: Manages a Neon Data API endpoint for a branch database. Authentication options apply only during creation; changes require replacement. Deletion does not revoke database grants or remove authentication schema objects created during setup.
+        name: neon_data_api
+        title: neon_data_api Resource - terraform-provider-neon
+        examples:
+            - name: this
+              manifest: |-
+                {
+                  "auth_provider": "neon_auth",
+                  "branch_id": "${neon_project.this.branch.id}",
+                  "database_name": "${neon_project.this.database_name}",
+                  "project_id": "${neon_project.this.id}",
+                  "settings": {
+                    "db_max_rows": 100,
+                    "db_schemas": [
+                      "public"
+                    ]
+                  }
+                }
+              references:
+                branch_id: neon_project.this.branch.id
+                database_name: neon_project.this.database_name
+                project_id: neon_project.this.id
+              dependencies:
+                neon_project.this: |-
+                    {
+                      "name": "data-api-example",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            add_default_grants: (Boolean) Grant authenticated users permissions on public-schema tables during creation. Changes require replacement; deletion does not revoke these grants.
+            auth_provider: '(String) Authentication provider: neon_auth or external. The API validates authentication configuration. Changes require replacement; GET cannot discover this value on import or detect external changes.'
+            branch_id: (String) The Neon branch ID. Changes require replacement.
+            database_name: (String) The database served by the Data API. Changes require replacement.
+            db_aggregates_enabled: (Boolean) Enable aggregate queries.
+            db_anon_role: (String) Database role for anonymous requests.
+            db_extra_search_path: (String) Extra schemas added to the search path.
+            db_max_rows: (Number) Maximum rows returned in one response. Omit to leave the server setting unmanaged.
+            db_schemas: (List of String) Schemas exposed through the API. The pinned SDK cannot send an explicit empty list; use a non-empty list or omit this member.
+            id: '(String) Resource identity and import ID: <project_id>/<branch_id>/<database_name>.'
+            jwks_url: (String) JWKS endpoint for external JWT verification. Changes require replacement.
+            jwt_audience: (String) Expected JWT audience. Omit to skip audience validation. Changes require replacement.
+            jwt_cache_max_lifetime: (Number) Maximum JWT cache lifetime in seconds.
+            jwt_role_claim_key: (String) JWT claim path used to extract the database role.
+            openapi_mode: (String) OpenAPI specification mode, such as disabled or ignore-privileges. The API validates this value.
+            project_id: (String) The Neon project ID. Changes require replacement.
+            provider_name: (String) Authentication provider display name. Changes require replacement.
+            server_cors_allowed_origins: (String) Allowed CORS origins.
+            server_timing_enabled: (Boolean) Add Server-Timing response headers.
+            settings: (Attributes) Mutable Data API settings. Only configured members are managed. Removing a managed member requires replacement because the SDK has no reset operation. Some backends return no settings, preventing remote drift detection. (see below for nested schema)
+            skip_auth_schema: (Boolean) Skip auth schema and RLS function creation. Changes require replacement.
+            url: (String) The Data API endpoint URL used by applications.
+        importStatements: []
+    neon_database:
+        subCategory: ""
+        description: 'Project Database. See details: https://neon.tech/docs/manage/databases/'
+        name: neon_database
+        title: neon_database Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "branch_id": "${neon_branch.example.id}",
+                  "name": "qux",
+                  "owner_name": "${neon_role.example.name}",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                branch_id: neon_branch.example.id
+                owner_name: neon_role.example.name
+                project_id: neon_project.example.id
+              dependencies:
+                neon_branch.example: |-
+                    {
+                      "name": "bar",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+                neon_role.example: |-
+                    {
+                      "branch_id": "${neon_branch.example.id}",
+                      "name": "qux",
+                      "project_id": "${neon_project.example.id}"
+                    }
+        argumentDocs:
+            branch_id: (String) Branch ID.
+            id: (String) The database ID.
+            name: (String) Database name.
+            owner_name: (String) Database owner name.
+            project_id: (String) Project ID.
+        importStatements: []
+    neon_endpoint:
+        subCategory: ""
+        description: 'Project Endpoint. See details: https://neon.tech/docs/manage/endpoints/'
+        name: neon_endpoint
+        title: neon_endpoint Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "branch_id": "${neon_branch.example.id}",
+                  "project_id": "${neon_project.example.id}",
+                  "type": "read_write"
+                }
+              references:
+                branch_id: neon_branch.example.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_branch.example: |-
+                    {
+                      "name": "bar",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+        argumentDocs:
+            "-1": means scale-to-zero is disabled (never suspends), can be set only on paid plans;
+            "0": means the plan default (300 sec.) applies;
+            "60": |-
+                sec. (1 minute) is the minimum.
+                See details here.
+            "604800": sec. (1 week) is the maximum.
+            autoscaling_limit_max_cu: (Number) Maximum compute units for autoscaling.
+            autoscaling_limit_min_cu: (Number) Minimum compute units for autoscaling.
+            branch_id: (String) Branch ID.
+            compute_provisioner: '(String) Compute provisioner: k8s-neonvm (default) supports Autoscaling; k8s-pod is fixed-size compute. Also docker and serverless-platform.'
+            disabled: |-
+                (Boolean) Whether to restrict connections to the compute endpoint.
+                Enabling this option schedules a suspend compute operation.
+                A disabled compute endpoint cannot be enabled by a connection or
+                console action. However, the compute endpoint is periodically
+                enabled by check_availability operations.
+            enabled_libraries: (List of String) Names of shared preload libraries to enable on the endpoint. Removing the attribute keeps the current libraries; set it to [] to clear them.
+            enabled_libraries_use_defaults: (Boolean) When true, the project's preload libraries include the platform default set in addition to any libraries listed in enabled_libraries.
+            host: (String) The hostname of the compute endpoint.
+            host_pooler: (String) The hostname of the compute endpoint accessible through the connection pool (pgbouncer).
+            id: (String) Endpoint ID.
+            name: (String) Name of the compute endpoint.
+            passwordless_access: (Boolean) When true, the endpoint allows passwordless access.
+            project_id: (String) Project ID.
+            region_id: |-
+                (String) Cloud region where the resource's Postgres compute and storage reside.
+                Find the list here: https://neon.com/docs/introduction/regions.
+                Alternatively, use the data source neon_active_regions.
+            suspend_timeout_seconds: (Number) Scale-to-zero idle timeout, in seconds, before the compute suspends.
+            type: (String) Compute endpoint type. Changing it replaces the endpoint.
+        importStatements: []
+    neon_function:
+        subCategory: ""
+        description: Manages a Neon Serverless Function on a branch.
+        name: neon_function
+        title: neon_function Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "environment_variables": {
+                    "LOG_LEVEL": "info"
+                  },
+                  "name": "hello",
+                  "project_id": "${neon_project.example.id}",
+                  "runtime": "nodejs24",
+                  "slug": "hello",
+                  "source_code_hash": "${data.archive_file.function.output_base64sha256}",
+                  "zip_file_path": "${data.archive_file.function.output_path}"
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+                source_code_hash: data.archive_file.function.output_base64sha256
+                zip_file_path: data.archive_file.function.output_path
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            branch_id: (String) The Neon branch ID.
+            created_at: (String) RFC3339 timestamp at which the function was created.
+            current_deployment_id: (Number) Monotonic deployment version number of the most recent deployment, regardless of build status.
+            environment_variable_names: (List of String) Names of the function's environment variables. Values are never returned by the API.
+            environment_variables: (Map of String, Sensitive) Environment variables to expose to the function. The API never returns their values. Terraform stores configured values in state and marks them sensitive. Changing them deploys the function again.
+            id: (String) Composite ID of the form <project_id>/<branch_id>/.
+            invocation_url: (String) URL at which the function is invoked.
+            name: (String) Free-form display name for the function. Updatable in place.
+            project_id: (String) The Neon project ID.
+            runtime: (String) Runtime for the function. Currently only nodejs24 is supported. Changing it deploys the function again.
+            slug: (String) Branch-unique identifier for the function. Must be 1 to 20 lowercase letters or digits, with no hyphens, underscores, or uppercase letters. Forms the invocation URL host together with the branch ID.
+            source_code_hash: (String) Hash of the ZIP archive, for example filebase64sha256("function.zip"). Set it so that a new archive at the same zip_file_path deploys the function again.
+            zip_file_path: (String, Sensitive) Path to a local ZIP archive of the function source. Required on create. Changing it deploys the function again.
+        importStatements: []
+    neon_jwks_url:
+        subCategory: ""
+        description: 'Project JWKS URL. See details: https://neon.com/docs/data-api/custom-authentication-providers'
+        name: neon_jwks_url
+        title: neon_jwks_url Resource - terraform-provider-neon
+        examples:
+            - name: default
+              manifest: |-
+                {
+                  "depends_on": [
+                    "${neon_project.example}"
+                  ],
+                  "jwks_url": "https://api.stack-auth.com/api/v1/projects/e3475923-a0b3-4cbb-a70f-b3071985a11d/.well-known/jwks.json",
+                  "project_id": "${neon_project.example.id}",
+                  "provider_name": "Stack",
+                  "role_names": [
+                    "${neon_project.example.database_user}"
+                  ]
+                }
+              references:
+                project_id: neon_project.example.id
+                role_names: neon_project.example.database_user
+              dependencies:
+                neon_branch.custom: |-
+                    {
+                      "name": "bar",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+                neon_role.custom: |-
+                    {
+                      "branch_id": "${neon_branch.custom.id}",
+                      "for_each": "${toset(local.custom_roles)}",
+                      "name": "${each.key}",
+                      "project_id": "${neon_project.example.id}"
+                    }
+            - name: custom
+              manifest: |-
+                {
+                  "branch_id": "${neon_branch.custom.id}",
+                  "depends_on": [
+                    "${neon_project.example}",
+                    "${neon_branch.custom}",
+                    "${neon_role.custom}"
+                  ],
+                  "jwks_url": "https://api.stack-auth.com/api/v1/projects/e3475923-a0b3-4cbb-a70f-b3071985a11d/.well-known/jwks.json",
+                  "project_id": "${neon_project.example.id}",
+                  "provider_name": "Stack",
+                  "role_names": "${local.custom_roles}"
+                }
+              references:
+                branch_id: neon_branch.custom.id
+                project_id: neon_project.example.id
+                role_names: local.custom_roles
+              dependencies:
+                neon_branch.custom: |-
+                    {
+                      "name": "bar",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+                neon_role.custom: |-
+                    {
+                      "branch_id": "${neon_branch.custom.id}",
+                      "for_each": "${toset(local.custom_roles)}",
+                      "name": "${each.key}",
+                      "project_id": "${neon_project.example.id}"
+                    }
+        argumentDocs:
+            branch_id: (String) Branch ID. Omit it instead of setting an empty string.
+            id: (String) The JWKS configuration ID.
+            jwks_url: (String) The URL that lists the JWKS.
+            jwt_audience: (String) The name of the required JWT Audience to be used. Omit it instead of setting an empty string.
+            project_id: (String) Project ID.
+            provider_name: (String) The name of the authentication provider.
+            role_names: (List of String) The roles the JWKS should be mapped to.
+        importStatements: []
+    neon_org_api_key:
+        subCategory: ""
+        description: An org-specific key to access the Neon API.
+        name: neon_org_api_key
+        title: neon_org_api_key Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "name": "foo",
+                  "org_id": "org-foo-bar-12345678"
+                }
+            - name: limited_to_project
+              manifest: |-
+                {
+                  "name": "foo",
+                  "org_id": "org-foo-bar-12345678",
+                  "project_id": "baz-qux-12345678"
+                }
+        argumentDocs:
+            id: (String) The API key ID.
+            key: (String, Sensitive) The generated 64-bit token required to access the Neon API.
+            name: (String) The name of the API Key.
+            org_id: (String) The organisation ID.
+            project_id: (String) The project ID to which this key will grant the access to.
+        importStatements: []
+    neon_org_member_role:
+        subCategory: ""
+        description: Manages permissions of an organization's member.
+        name: neon_org_member_role
+        title: neon_org_member_role Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "member_id": "28012f1d-fe85-4d69-be44-79f561ce10f6",
+                  "org_id": "org-foo-bar-28866559",
+                  "role": "editor"
+                }
+        argumentDocs:
+            id: (String) The org. member role ID.
+            member_id: (String) The organization member ID.
+            org_id: (String) The organisation ID.
+            role: '(String) The member''s explicit organization role: viewer, editor, admin, or collaborator.'
+        importStatements: []
+    neon_org_spending_limit:
+        subCategory: ""
+        description: Manages an organization's monthly spending limit in cents. Neon sends email notifications at 80% and 100% of the limit and doesn't suspend computes when it's reached.
+        name: neon_org_spending_limit
+        title: neon_org_spending_limit Resource - terraform-provider-neon
+        examples:
+            - name: this
+              manifest: |-
+                {
+                  "org_id": "${var.neon_org_id}",
+                  "spending_limit_cents": 10000
+                }
+              references:
+                org_id: var.neon_org_id
+        argumentDocs:
+            id: (String) The organization ID used as the resource identity.
+            org_id: (String) The Neon organization ID.
+            spending_limit_cents: (Number) Monthly spending limit in cents.
+        importStatements: []
+    neon_project:
+        subCategory: ""
+        description: Neon Project.
+        name: neon_project
+        title: neon_project Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "name": "foo"
+                }
+            - name: example_without_history
+              manifest: |-
+                {
+                  "history_retention_seconds": 0,
+                  "name": "foo"
+                }
+            - name: example_compute_defaults
+              manifest: |-
+                {
+                  "autoscaling_limit_max_cu": 1,
+                  "autoscaling_limit_min_cu": 0.5,
+                  "name": "foo",
+                  "suspend_timeout_seconds": 300
+                }
+            - name: example_primary_compute
+              manifest: |-
+                {
+                  "name": "foo",
+                  "primary_compute": {
+                    "autoscaling_limit_max_cu": 1,
+                    "autoscaling_limit_min_cu": 0.5,
+                    "suspend_timeout_seconds": 300
+                  }
+                }
+            - name: example_custom_branch
+              manifest: |-
+                {
+                  "branch": {
+                    "name": "bar"
+                  },
+                  "database_name": "baz",
+                  "database_user": "qux",
+                  "name": "foo"
+                }
+            - name: example_with_logical_replication
+              manifest: |-
+                {
+                  "enable_logical_replication": true,
+                  "name": "my-project-with-logical-replication"
+                }
+            - name: example_with_allowed_ips
+              manifest: |-
+                {
+                  "allowed_ips": [
+                    "1.2.3.4/24",
+                    "99.1.20.93"
+                  ],
+                  "name": "my-project-with-allowed-list-of-ips"
+                }
+            - name: example_with_allowed_ips_protected_branch_only
+              manifest: |-
+                {
+                  "allowed_ips": [
+                    "1.2.3.4/24",
+                    "99.1.20.93"
+                  ],
+                  "allowed_ips_protected_branches_only": true,
+                  "name": "my-project-with-allowed-list-of-ips-for-protected-branch"
+                }
+            - name: example_with_blocked_public_connections
+              manifest: |-
+                {
+                  "block_public_connections": true,
+                  "name": "my-project-with-blocked-public-connections"
+                }
+            - name: example_in_org
+              manifest: |-
+                {
+                  "name": "myproject",
+                  "org_id": "org-restless-silence-28866559"
+                }
+            - name: custom_maintenance_window
+              manifest: |-
+                {
+                  "maintenance_window": {
+                    "end_time": "08:00",
+                    "start_time": "07:00",
+                    "weekdays": [
+                      6,
+                      7
+                    ]
+                  },
+                  "name": "myproject"
+                }
+            - name: example_with_blocked_vpc_connections
+              manifest: |-
+                {
+                  "block_vpc_connections": true,
+                  "name": "my-project-with-blocked-vpc-connections"
+                }
+        argumentDocs:
+            "-1": means scale-to-zero is disabled (never suspends), can be set only on paid plans;
+            "0": means the plan default (300 sec.) applies;
+            "60": |-
+                sec. (1 minute) is the minimum.
+                See details here.
+            "604800": sec. (1 week) is the maximum.
+            active_time_seconds: (Number) The total amount of wall-clock time allowed to be spent by the project's compute endpoints.
+            allowed_ips: |-
+                (List of String) A list of IP addresses that are allowed to connect to the endpoints.
+                Note that the feature is available to the Neon Scale plans only. Details: https://neon.com/docs/manage/projects#configure-ip-allow
+            allowed_ips_protected_branches_only: |-
+                (Boolean) Apply the allow-list to the protected branches only.
+                Note that the feature is available to the Neon Scale plans only.
+            autoscaling_limit_max_cu: |-
+                (Number) Maximal value of the project-wide autoscaling limit.
+                Note that it is not retrospectively applicable, i.e., existing compute resources are not affected by this configuration.
+            autoscaling_limit_min_cu: |-
+                (Number) Minimal value of the project-wide autoscaling limit.
+                Note that it is not retrospectively applicable, i.e., existing compute resources are not affected by this configuration.
+            block_public_connections: (Boolean) Block connections from public internet. This supersedes the AllowedIPs list.
+            block_vpc_connections: (Boolean) Block connections that use VPC endpoints.
+            branch: (Attributes) Main branch provisioned with the project. (see below for nested schema)
+            branch_id: (String) Branch ID.
+            compute_provisioner: (String) Project-wide compute provisioner. k8s-neonvm (default) supports Autoscaling; k8s-pod is fixed-size compute. Also docker and serverless-platform.
+            compute_time_seconds: (Number) The total amount of CPU seconds allowed to be spent by the project's compute endpoints.
+            data_transfer_bytes: (Number) Total amount of data transferred from all of a project's branches using the proxy.
+            database_host: (String, Deprecated) The hostname of the default compute endpoint.
+            database_host_pooler: (String, Deprecated) The hostname of the default compute endpoint accessible through the connection pool (pgbouncer).
+            database_name: (String) Default database name.
+            database_user: (String) Default database role.
+            default: (Boolean) Default branch flag.
+            default_branch_id: (String, Deprecated) Default branch ID.
+            default_endpoint_id: (String, Deprecated) Default endpoint ID.
+            disabled: |-
+                (Boolean) Whether to restrict connections to the compute endpoint.
+                Enabling this option schedules a suspend compute operation.
+                A disabled compute endpoint cannot be enabled by a connection or
+                console action. However, the compute endpoint is periodically
+                enabled by check_availability operations.
+            enable_logical_replication: |-
+                (Boolean) Sets wal_level=logical for all compute endpoints in this project.
+                All active endpoints will be suspended. See details: https://neon.com/docs/introduction/logical-replication
+                Omit it to keep the current setting, for example after Neon Realtime enabled it.
+            enabled_libraries: (List of String) Names of shared libraries preload by default when provisioning compute resources, i.e., endpoints. Removing the attribute keeps the current libraries; set it to [] to clear them.
+            enabled_libraries_use_defaults: (Boolean) When true, the project's preload libraries include the platform default set in addition to any libraries listed in enabled_libraries.
+            end_time: (String) End time of the maintenance window, in the format of "HH:MM". Uses UTC.
+            hipaa: |-
+                (Boolean) Enable HIPAA compliance for the project.
+                Note that HIPAA must be configured for the organization first.
+                Omit it to keep the current setting.
+            history_retention_seconds: |-
+                (Number) The number of seconds to retain the point-in-time restore (PITR) backup history for this project.
+                Default: 1 day, see https://neon.com/docs/reference/glossary#point-in-time-restore.
+            host: (String) The hostname of the compute endpoint.
+            host_pooler: (String) The hostname of the compute endpoint accessible through the connection pool (pgbouncer).
+            id: (String) Project ID.
+            logical_size: (Number) Branch logical size in bytes.
+            logical_size_bytes: (Number) Limit on the logical size of every project's branch.
+            maintenance_window: (Attributes) A time period during which Neon may perform maintenance on the project's infrastructure. During this time, the project's compute endpoints may be unavailable and existing connections can be interrupted. (see below for nested schema)
+            name: (String) Project name.
+            org_id: (String) Identifier of the organisation to which this project belongs.
+            parent_id: (String) Parent branch ID.
+            parent_lsn: (String) Parent branch Log Sequence Number (LSN).
+            parent_timestamp: (Number) Parent branch point-in-time timestamp in Unix seconds. Zero when not provided by the API.
+            passwordless_access: (Boolean) When true, the endpoint allows passwordless access.
+            pg_version: (Number) Postgres version
+            primary_compute: (Attributes) Primary read-write compute resource provisioned with the project. (see below for nested schema)
+            project_id: (String) Project ID.
+            protected: (Boolean) Protected branch flag.
+            quota: |-
+                (Attributes) Per-project consumption quota. If the quota is exceeded, all active computes
+                are automatically suspended and it will not be possible to start them with
+                an API method call or incoming proxy connections. The only exception is
+                logical_size_bytes, which is applied on per-branch basis, i.e., only the
+                compute on the branch that exceeds the logical_size quota will be suspended.
+            region_id: '(String) Deployment region: https://neon.com/docs/introduction/regions'
+            start_time: (String) Start time of the maintenance window, in the format of "HH:MM". Uses UTC.
+            store_password: |-
+                (Boolean) Whether or not passwords are stored for roles in the Neon project.
+                Storing passwords facilitates access to Neon features that require authorization.
+            suspend_timeout_seconds: |-
+                (Number) Project-wide scale-to-zero idle timeout, in seconds, before the compute suspends.
+                Note that it is not retrospectively applicable, i.e., existing compute resources are not affected by this configuration.
+            type: (String) Compute endpoint type. Changing it replaces the endpoint.
+            weekdays: (List of Number) A list of weekdays when the maintenance window is active. Encoded as ints, where 1 - Monday, and 7 - Sunday.
+            written_data_bytes: (Number) Total amount of data written to all of a project's branches.
+        importStatements: []
+    neon_project_member_role:
+        subCategory: ""
+        description: Manages per-project permissions for an organization's member. Note that the Neon member assigned to the terraform process can self-demote and self-lockout itself. Also, note that the org. admins may not have per-project permissions set to something other than admin.
+        name: neon_project_member_role
+        title: neon_project_member_role Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "member_id": "28012f1d-fe85-4d69-be44-79f561ce10f6",
+                  "project_id": "${neon_project.example.id}",
+                  "role": "editor"
+                }
+              references:
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            id: (String) The project member role ID.
+            member_id: (String) The organization member ID.
+            project_id: (String) The Neon project ID.
+            role: '(String) The member''s explicit project role: viewer, editor, or admin.'
+        importStatements: []
+    neon_project_permission:
+        subCategory: ""
+        description: Project's access permission.
+        name: neon_project_permission
+        title: neon_project_permission Resource - terraform-provider-neon
+        examples:
+            - name: share
+              manifest: |-
+                {
+                  "grantee": "foo@bar.qux",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+        argumentDocs:
+            grantee: (String) Email of the user whom to grant project permission.
+            id: (String) The permission ID.
+            project_id: (String) Project ID.
+        importStatements: []
+    neon_role:
+        subCategory: ""
+        description: Project Role.
+        name: neon_role
+        title: neon_role Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "branch_id": "${neon_branch.example.id}",
+                  "name": "qux",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                branch_id: neon_branch.example.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_branch.example: |-
+                    {
+                      "name": "bar",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+        argumentDocs:
+            branch_id: (String) Branch ID.
+            id: (String) The role ID.
+            name: (String) Role name.
+            project_id: (String) Project ID.
+            protected: (Boolean) Indicates if the role is protected.
+        importStatements: []
+    neon_service_credential:
+        subCategory: ""
+        description: Manages a Neon scoped service credential.
+        name: neon_service_credential
+        title: neon_service_credential Resource - terraform-provider-neon
+        examples:
+            - name: storageRW
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "project_id": "${neon_project.example.id}",
+                  "scopes": [
+                    "storage:read",
+                    "storage:write"
+                  ]
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: storageRO
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "project_id": "${neon_project.example.id}",
+                  "scopes": [
+                    "storage:read"
+                  ]
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: storageAIGW
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "project_id": "${neon_project.example.id}",
+                  "scopes": [
+                    "ai_gateway:invoke"
+                  ]
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: functions
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "project_id": "${neon_project.example.id}",
+                  "scopes": [
+                    "functions:invoke"
+                  ]
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            api_token: (String, Sensitive) The API token for the credential.
+            branch_id: (String) The Neon branch ID.
+            created_at: (String) When the credential was created.
+            expires_at: (String) When the credential expires.
+            id: (String) The credential resource ID.
+            is_expired: (Boolean) Whether the credential has expired.
+            name: (String) A free-form customer label for the credential. It's an empty string if not set.
+            project_id: (String) The Neon project ID.
+            s3_secret_access_key: (String, Sensitive) The S3-compatible secret access key for the credential.
+            scopes: (List of String) The capabilities granted to the credential.
+            token_id: (String) The opaque credential ID.
+            token_id_short: (String) The first 12 hexadecimal characters of the credential ID.
+        importStatements: []
+    neon_snapshot:
+        subCategory: ""
+        description: Manages a Neon snapshot.
+        name: neon_snapshot
+        title: neon_snapshot Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "expires_at": "2030-01-01T00:00:00Z",
+                  "name": "example-snapshot",
+                  "project_id": "${neon_project.example.id}"
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_project.example: |-
+                    {
+                      "name": "foo"
+                    }
+        argumentDocs:
+            branch_id: (String) The Neon branch ID to capture. Immutable after creation.
+            created_at: (String) RFC 3339 timestamp at which the snapshot was created.
+            diff_size: (Number) Incremental Postgres storage size in bytes since the previous scheduled snapshot.
+            expires_at: (String) RFC 3339 timestamp when the snapshot expires. Omit or remove it to clear the expiration.
+            full_size: (Number) Full logical size of the snapshot in bytes at the time it was taken.
+            id: (String) Composite ID of the form <project_id>/<snapshot_id>.
+            lsn: (String) WAL position (LSN) at which to capture the snapshot, in Postgres LSN format.
+            manual: (Boolean) True if the snapshot was created manually rather than by a schedule.
+            name: (String) Human-readable label for the snapshot.
+            project_id: (String) The Neon project ID.
+            snapshot_id: (String) Server-generated snapshot identifier.
+            source_branch_id: (String) Branch from which this snapshot was created.
+            timestamp: (String) Point in time captured by the snapshot, in RFC 3339 format.
+        importStatements: []
+    neon_trigger:
+        subCategory: ""
+        description: Manages a Neon trigger (Function invocation on a schedule or after a branch-bucket object upload).
+        name: neon_trigger
+        title: neon_trigger Resource - terraform-provider-neon
+        examples:
+            - name: schedule
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "cron": "*/5 * * * *",
+                  "function_slug": "handler",
+                  "name": "every-five-minutes",
+                  "project_id": "${neon_project.example.id}",
+                  "type": "schedule"
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                project_id: neon_project.example.id
+              dependencies:
+                neon_bucket.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "name": "uploads",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+            - name: storage
+              manifest: |-
+                {
+                  "branch_id": "${neon_project.example.branch.id}",
+                  "bucket_name": "${neon_bucket.example.name}",
+                  "function_slug": "handler",
+                  "name": "on-upload",
+                  "prefix": "incoming/",
+                  "project_id": "${neon_project.example.id}",
+                  "type": "storage_object_created"
+                }
+              references:
+                branch_id: neon_project.example.branch.id
+                bucket_name: neon_bucket.example.name
+                project_id: neon_project.example.id
+              dependencies:
+                neon_bucket.example: |-
+                    {
+                      "branch_id": "${neon_project.example.branch.id}",
+                      "name": "uploads",
+                      "project_id": "${neon_project.example.id}"
+                    }
+                neon_project.example: |-
+                    {
+                      "name": "foo",
+                      "region_id": "aws-us-east-2"
+                    }
+        argumentDocs:
+            branch_id: (String) The Neon branch ID.
+            bucket_name: (String) The exact object-storage bucket name to watch. Required when type is storage_object_created.
+            cron: (String) Numeric five-field cron expression (minute through day-of-week), interpreted in UTC. Required when type is schedule.
+            enabled: (Boolean) Whether future occurrences should fire the trigger.
+            function_path: (String) Path passed to the target Function. Defaults to /.
+            function_slug: (String) The branch-local Function slug resolved when an occurrence is consumed. Must be 1 to 20 lowercase letters or digits.
+            id: (String) Composite ID of the form <project_id>/<branch_id>/<trigger_id>.
+            inherited: (Boolean) True when the effective configuration was authored on an ancestor branch.
+            name: (String) Human-readable trigger name. Unique among triggers visible on the branch.
+            prefix: (String) Optional object-key prefix matched against uploaded object keys. Max 1024 UTF-8 bytes. Used only when type is storage_object_created.
+            project_id: (String) The Neon project ID.
+            trigger_id: (String) Opaque, server-minted trigger ID.
+            type: (String) Trigger type discriminator. One of schedule or storage_object_created.
+            version: (Number) Monotonic configuration version.
+        importStatements:
+            - terraform import neon_trigger.example "project-id/branch-id/trigger-id"
+    neon_vpc_endpoint_assignment:
+        subCategory: ""
+        description: 'Assigns, or updates existing assignment of a VPC endpoint to a Neon organization. See details: https://neon.tech/docs/guides/neon-private-networking#enable-private-dns'
+        name: neon_vpc_endpoint_assignment
+        title: neon_vpc_endpoint_assignment Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "label": "example",
+                  "org_id": "org-foo-bar-01234567",
+                  "region_id": "aws-us-east-1",
+                  "vpc_endpoint_id": "vpce-1234567890abcdef0"
+                }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            label: (String) A descriptive label for the VPC endpoint.
+            org_id: (String) The Neon organization ID.
+            region_id: (String) The Neon region ID.
+            vpc_endpoint_id: (String) The VPC endpoint ID.
+        importStatements: []
+    neon_vpc_endpoint_restriction:
+        subCategory: ""
+        description: Sets or updates a VPC endpoint restriction for a Neon project. When a VPC endpoint restriction is set, the project only accepts connections from the specified VPC. A VPC endpoint can be set as a restriction only after it is assigned to the parent organization of the Neon project.
+        name: neon_vpc_endpoint_restriction
+        title: neon_vpc_endpoint_restriction Resource - terraform-provider-neon
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "label": "example",
+                  "project_id": "cold-bread-99644485",
+                  "vpc_endpoint_id": "${neon_vpc_endpoint_assignment.example.vpc_endpoint_id}"
+                }
+              references:
+                vpc_endpoint_id: neon_vpc_endpoint_assignment.example.vpc_endpoint_id
+              dependencies:
+                neon_vpc_endpoint_assignment.example: |-
+                    {
+                      "label": "example",
+                      "org_id": "org-foo-bar-01234567",
+                      "region_id": "aws-us-east-1",
+                      "vpc_endpoint_id": "vpce-1234567890abcdef0"
+                    }
+        argumentDocs:
+            id: (String) The ID of this resource.
+            label: (String) A descriptive label for the VPC endpoint.
+            project_id: (String) The Neon project ID.
+            vpc_endpoint_id: (String) The VPC endpoint ID.
         importStatements: []

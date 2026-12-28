@@ -12,11 +12,11 @@ export TERRAFORM_VERSION ?= 1.5.7
 TERRAFORM_VERSION_VALID := $(shell [ "$(TERRAFORM_VERSION)" = "`printf "$(TERRAFORM_VERSION)\n1.6" | sort -V | head -n1`" ] && echo 1 || echo 0)
 
 # The upstream Terraform provider whose schema and docs feed the code generator.
-# hashicorp/null is a placeholder that keeps `make generate` runnable in the
-# pristine scaffold; point these three at the real upstream provider.
-export TERRAFORM_PROVIDER_SOURCE ?= hashicorp/null
-export TERRAFORM_PROVIDER_REPO ?= https://github.com/hashicorp/terraform-provider-null
-export TERRAFORM_PROVIDER_VERSION ?= 3.2.4
+# Keep the version in sync with the module version in go.mod and with
+# upstreamProviderVersion in config/terraform_provider.go.
+export TERRAFORM_PROVIDER_SOURCE ?= neondatabase/neon
+export TERRAFORM_PROVIDER_REPO ?= https://github.com/neondatabase/terraform-provider-neon
+export TERRAFORM_PROVIDER_VERSION ?= 0.19.0-beta.5
 export TERRAFORM_DOCS_PATH ?= docs/resources
 export PROVIDER_NAME
 
