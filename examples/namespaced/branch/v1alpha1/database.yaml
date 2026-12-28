@@ -46,6 +46,28 @@ spec:
     name: default
 ---
 apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/database
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-database
+  name: example-database-endpoint
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-database
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-database
+    type: read_write
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
 kind: Branch
 metadata:
   annotations:
@@ -76,6 +98,7 @@ metadata:
 spec:
   forProvider:
     name: example-database-project
+    orgId: ${data.neon_org_id}
     regionId: aws-us-east-2
   providerConfigRef:
     kind: ClusterProviderConfig

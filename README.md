@@ -22,8 +22,9 @@ and namespaced in `<group>.neon.m.crossplane.io`.
 
 ## Status
 
-All resources are `v1alpha1`. The examples validate against the CRDs and
-haven't run against the Neon API yet. No package is published yet.
+All resources are `v1alpha1`. `Project`, `Branch`, `Endpoint`, `Role` and
+`Database` have been created, imported and deleted against the Neon API. The
+other kinds haven't run against it yet. No package is published yet.
 
 The Neon Terraform provider returns role passwords and connection URIs only
 through ephemeral resources, which Upjet doesn't generate. No managed resource
@@ -82,8 +83,11 @@ metadata:
 spec:
   forProvider:
     name: example-project
+    orgId: org-example-12345678
     regionId: aws-us-east-2
 ```
+
+Neon rejects a project without `orgId` when the API key is a personal one.
 
 [`examples/`](examples/) has more, for both scopes. A namespaced resource reads
 its credentials from a `ClusterProviderConfig` or from a `ProviderConfig` in its

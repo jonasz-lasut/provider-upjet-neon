@@ -112,7 +112,10 @@ Then run `make generate` and write the examples for both scopes.
   `branch-v1alpha1-database`), so files applied together never cross-select.
   A managed resource that sets `spec.forProvider.name` uses the same value as
   its `metadata.name`. Namespaced examples live in `crossplane-system` and
-  name a `ClusterProviderConfig`.
+  name a `ClusterProviderConfig`. A `Project` sets
+  `orgId: ${data.neon_org_id}`, which uptest fills from its data source. A
+  `Role` or a `Database` on a `Branch` needs a read-write `Endpoint` on that
+  branch in the same file: Neon creates both through the branch's compute.
 - **Credentials**: the ProviderConfig secret is a JSON object with one key,
   `api_key`. It's required: without it the upstream provider reads
   `NEON_API_KEY` from the environment of the provider pod.
@@ -128,7 +131,9 @@ Then run `make generate` and write the examples for both scopes.
 - `make example-lint` validates the examples against the CRDs.
 - `make uptest` / `make e2e` run examples against the Neon API on a kind
   cluster. `cluster/test/setup.sh` creates the credentials secret from
-  `UPTEST_CLOUD_CREDENTIALS` and a default ProviderConfig of each scope. On a
-  pull request, a maintainer comment
-  `/test-examples="examples/cluster/<group>/v1alpha1/<kind>.yaml"` runs the
-  same flow in CI.
+  `UPTEST_CLOUD_CREDENTIALS` and a default ProviderConfig of each scope.
+  `UPTEST_DATASOURCE_PATH` names a YAML file with `neon_org_id`. In CI that
+  file is the `UPTEST_DATASOURCE` secret. On a pull request, a maintainer
+  comment `/test-examples="examples/cluster/<group>/v1alpha1/<kind>.yaml"`
+  runs the same flow in CI. Run the cluster-scoped examples only: the
+  namespaced ones are copies of them.

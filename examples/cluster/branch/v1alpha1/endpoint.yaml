@@ -42,4 +42,5 @@ metadata:
 spec:
   forProvider:
     name: example-endpoint-project
+    orgId: ${data.neon_org_id}
     regionId: aws-us-east-2
