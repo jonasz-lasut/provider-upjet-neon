@@ -1,0 +1,15 @@
+apiVersion: organization.neon.crossplane.io/v1alpha1
+kind: VPCEndpointAssignment
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1alpha1/vpcendpointassignment
+    upjet.upbound.io/manual-intervention: "needs an AWS VPC endpoint"
+  labels:
+    testing.upbound.io/example-name: organization-v1alpha1-vpcendpointassignment
+  name: example-vpc-endpoint-assignment
+spec:
+  forProvider:
+    label: example
+    orgId: ${data.neon_org_id}
+    regionId: aws-us-east-2
+    vpcEndpointId: vpce-1234567890abcdef0

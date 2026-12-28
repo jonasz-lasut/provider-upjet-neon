@@ -1,0 +1,13 @@
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Snapshot
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/snapshot
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-snapshot
+  name: example-snapshot
+spec:
+  forProvider:
+    branchId: ${data.neon_branch_id}
+    name: example-snapshot
+    projectId: ${data.neon_project_id}

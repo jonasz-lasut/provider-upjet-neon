@@ -1,0 +1,71 @@
+apiVersion: storage.neon.m.crossplane.io/v1alpha1
+kind: BucketObject
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/bucketobject
+  labels:
+    testing.upbound.io/example-name: storage-v1alpha1-bucketobject
+  name: example-bucket-object
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: storage-v1alpha1-bucketobject
+    bucketSelector:
+      matchLabels:
+        testing.upbound.io/example-name: storage-v1alpha1-bucketobject
+    contentSecretRef:
+      key: content
+      name: example-bucket-object
+    contentType: text/plain
+    key: hello.txt
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: example-bucket-object
+  namespace: crossplane-system
+stringData:
+  content: "Hello, World!"
+---
+apiVersion: storage.neon.m.crossplane.io/v1alpha1
+kind: Bucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/bucketobject
+  labels:
+    testing.upbound.io/example-name: storage-v1alpha1-bucketobject
+  name: example-object-bucket
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: storage-v1alpha1-bucketobject
+    name: example-object-bucket
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: storage/v1alpha1/bucketobject
+  labels:
+    testing.upbound.io/example-name: storage-v1alpha1-bucketobject
+  name: example-bucketobject-branch
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-bucketobject-branch
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

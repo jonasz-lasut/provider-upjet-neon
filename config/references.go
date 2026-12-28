@@ -16,8 +16,12 @@ const (
 	resourceProject  = "neon_project"
 	resourceRole     = "neon_role"
 
-	extractName = `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)`
-	extractSlug = `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("slug",false)`
+	// The extractors read the observed value, which is empty until Neon has
+	// the referenced resource, so a reference waits for it. Read from the
+	// spec, a name resolves before the resource exists, and Neon creates a
+	// missing role that a JWKS URL names.
+	extractName = `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)`
+	extractSlug = `github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("slug",true)`
 )
 
 // parentReferences are the arguments that name the project or the branch a
@@ -30,8 +34,8 @@ var parentReferences = map[string]config.Reference{
 
 // resourceReferences are the remaining references, keyed by Terraform
 // resource name and argument. Arguments that take a name or a slug read it
-// from the spec of the referenced resource, because the external name of that
-// resource is its composite Terraform ID.
+// from the status of the referenced resource, because the external name of
+// that resource is its composite Terraform ID.
 var resourceReferences = map[string]map[string]config.Reference{
 	"neon_auth": {
 		"database_name": {TerraformName: resourceDatabase, Extractor: extractName},

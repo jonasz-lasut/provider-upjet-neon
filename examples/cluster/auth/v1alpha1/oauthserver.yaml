@@ -1,0 +1,78 @@
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: OAuthServer
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthserver
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+  name: example-oauth-server
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+    consentPage: https://app.example.com/consent
+    loginPage: https://app.example.com/login
+    projectId: ${data.neon_project_id}
+    resources:
+    - https://api.example.com
+---
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: TrustedDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthserver
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+  name: example-oauthserver-domain
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+    domain: https://app.example.com
+    projectId: ${data.neon_project_id}
+---
+apiVersion: auth.neon.crossplane.io/v1alpha1
+kind: Auth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthserver
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+  name: example-oauthserver-auth
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+    projectId: ${data.neon_project_id}
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthserver
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+  name: example-oauthserver-endpoint
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+    projectId: ${data.neon_project_id}
+    type: read_write
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/oauthserver
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-oauthserver
+  name: example-oauthserver-branch
+spec:
+  forProvider:
+    name: example-oauthserver-branch
+    projectId: ${data.neon_project_id}

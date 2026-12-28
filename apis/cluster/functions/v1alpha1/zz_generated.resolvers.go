@@ -121,7 +121,7 @@ func (mg *Trigger) ResolveReferences(ctx context.Context, c client.Reader) error
 
 	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.BucketName),
-		Extract:      resource.ExtractParamPath("name", false),
+		Extract:      resource.ExtractParamPath("name", true),
 		Namespace:    mg.GetNamespace(),
 		Reference:    mg.Spec.ForProvider.BucketNameRef,
 		Selector:     mg.Spec.ForProvider.BucketNameSelector,
@@ -138,7 +138,7 @@ func (mg *Trigger) ResolveReferences(ctx context.Context, c client.Reader) error
 
 	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.FunctionSlug),
-		Extract:      resource.ExtractParamPath("slug", false),
+		Extract:      resource.ExtractParamPath("slug", true),
 		Namespace:    mg.GetNamespace(),
 		Reference:    mg.Spec.ForProvider.FunctionSlugRef,
 		Selector:     mg.Spec.ForProvider.FunctionSlugSelector,
@@ -189,7 +189,7 @@ func (mg *Trigger) ResolveReferences(ctx context.Context, c client.Reader) error
 
 	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.BucketName),
-		Extract:      resource.ExtractParamPath("name", false),
+		Extract:      resource.ExtractParamPath("name", true),
 		Namespace:    mg.GetNamespace(),
 		Reference:    mg.Spec.InitProvider.BucketNameRef,
 		Selector:     mg.Spec.InitProvider.BucketNameSelector,
@@ -206,7 +206,7 @@ func (mg *Trigger) ResolveReferences(ctx context.Context, c client.Reader) error
 
 	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.FunctionSlug),
-		Extract:      resource.ExtractParamPath("slug", false),
+		Extract:      resource.ExtractParamPath("slug", true),
 		Namespace:    mg.GetNamespace(),
 		Reference:    mg.Spec.InitProvider.FunctionSlugRef,
 		Selector:     mg.Spec.InitProvider.FunctionSlugSelector,

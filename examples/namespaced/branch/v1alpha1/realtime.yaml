@@ -1,0 +1,82 @@
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Realtime
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/realtime
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-realtime
+  name: example-realtime
+  namespace: crossplane-system
+spec:
+  forProvider:
+    allowedOrigins:
+    - https://app.example.com
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-realtime
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-realtime
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/realtime
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-realtime
+  name: example-realtime-endpoint
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-realtime
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-realtime
+    type: read_write
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/realtime
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-realtime
+  name: example-realtime-branch
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-realtime-branch
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-realtime
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/realtime
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-realtime
+  name: example-realtime-project
+  namespace: crossplane-system
+spec:
+  forProvider:
+    enableLogicalReplication: true
+    name: example-realtime-project
+    orgId: ${data.neon_org_id}
+    regionId: aws-us-east-2
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

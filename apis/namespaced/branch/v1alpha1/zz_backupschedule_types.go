@@ -15,30 +15,6 @@ import (
 
 type BackupScheduleInitParameters struct {
 
-	// The Neon branch ID. Changing it replaces the schedule.
-	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/branch/v1alpha1.Branch
-	BranchID *string `json:"branchId,omitempty" tf:"branch_id,omitempty"`
-
-	// Reference to a Branch in branch to populate branchId.
-	// +kubebuilder:validation:Optional
-	BranchIDRef *v2.NamespacedReference `json:"branchIdRef,omitempty" tf:"-"`
-
-	// Selector for a Branch in branch to populate branchId.
-	// +kubebuilder:validation:Optional
-	BranchIDSelector *v2.NamespacedSelector `json:"branchIdSelector,omitempty" tf:"-"`
-
-	// The Neon project ID. Changing it replaces the schedule.
-	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/namespaced/project/v1alpha1.Project
-	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
-
-	// Reference to a Project in project to populate projectId.
-	// +kubebuilder:validation:Optional
-	ProjectIDRef *v2.NamespacedReference `json:"projectIdRef,omitempty" tf:"-"`
-
-	// Selector for a Project in project to populate projectId.
-	// +kubebuilder:validation:Optional
-	ProjectIDSelector *v2.NamespacedSelector `json:"projectIdSelector,omitempty" tf:"-"`
-
 	// Snapshot frequencies configured for the branch.
 	Schedule []ScheduleInitParameters `json:"schedule,omitempty" tf:"schedule,omitempty"`
 }

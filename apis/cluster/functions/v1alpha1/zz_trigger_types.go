@@ -29,7 +29,7 @@ type TriggerInitParameters struct {
 
 	// The exact object-storage bucket name to watch. Required when `type` is `storage_object_created`.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/storage/v1alpha1.Bucket
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	BucketName *string `json:"bucketName,omitempty" tf:"bucket_name,omitempty"`
 
 	// Reference to a Bucket in storage to populate bucketName.
@@ -51,7 +51,7 @@ type TriggerInitParameters struct {
 
 	// The branch-local Function slug resolved when an occurrence is consumed. Must be 1 to 20 lowercase letters or digits.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/functions/v1alpha1.Function
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("slug",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("slug",true)
 	FunctionSlug *string `json:"functionSlug,omitempty" tf:"function_slug,omitempty"`
 
 	// Reference to a Function in functions to populate functionSlug.
@@ -146,7 +146,7 @@ type TriggerParameters struct {
 
 	// The exact object-storage bucket name to watch. Required when `type` is `storage_object_created`.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/storage/v1alpha1.Bucket
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	BucketName *string `json:"bucketName,omitempty" tf:"bucket_name,omitempty"`
 
@@ -172,7 +172,7 @@ type TriggerParameters struct {
 
 	// The branch-local Function slug resolved when an occurrence is consumed. Must be 1 to 20 lowercase letters or digits.
 	// +crossplane:generate:reference:type=github.com/jonasz-lasut/provider-upjet-neon/apis/cluster/functions/v1alpha1.Function
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("slug",false)
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("slug",true)
 	// +kubebuilder:validation:Optional
 	FunctionSlug *string `json:"functionSlug,omitempty" tf:"function_slug,omitempty"`
 

@@ -13,9 +13,7 @@ spec:
       matchLabels:
         testing.upbound.io/example-name: branch-v1alpha1-role
     name: examplerole
-    projectIdSelector:
-      matchLabels:
-        testing.upbound.io/example-name: branch-v1alpha1-role
+    projectId: ${data.neon_project_id}
   providerConfigRef:
     kind: ClusterProviderConfig
     name: default
@@ -34,9 +32,7 @@ spec:
     branchIdSelector:
       matchLabels:
         testing.upbound.io/example-name: branch-v1alpha1-role
-    projectIdSelector:
-      matchLabels:
-        testing.upbound.io/example-name: branch-v1alpha1-role
+    projectId: ${data.neon_project_id}
     type: read_write
   providerConfigRef:
     kind: ClusterProviderConfig
@@ -54,27 +50,7 @@ metadata:
 spec:
   forProvider:
     name: example-role-branch
-    projectIdSelector:
-      matchLabels:
-        testing.upbound.io/example-name: branch-v1alpha1-role
-  providerConfigRef:
-    kind: ClusterProviderConfig
-    name: default
----
-apiVersion: project.neon.m.crossplane.io/v1alpha1
-kind: Project
-metadata:
-  annotations:
-    meta.upbound.io/example-id: branch/v1alpha1/role
-  labels:
-    testing.upbound.io/example-name: branch-v1alpha1-role
-  name: example-role-project
-  namespace: crossplane-system
-spec:
-  forProvider:
-    name: example-role-project
-    orgId: ${data.neon_org_id}
-    regionId: aws-us-east-2
+    projectId: ${data.neon_project_id}
   providerConfigRef:
     kind: ClusterProviderConfig
     name: default

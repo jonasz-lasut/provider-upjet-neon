@@ -22,13 +22,36 @@ and namespaced in `<group>.neon.m.crossplane.io`.
 
 ## Status
 
-All resources are `v1alpha1`. `Project`, `Branch`, `Endpoint`, `Role` and
-`Database` have been created, imported and deleted against the Neon API. The
-other kinds haven't run against it yet. No package is published yet.
+All resources are `v1alpha1`. No package is published yet.
+
+Nineteen kinds have been created, imported and deleted against the Neon API.
+The other ten haven't run against it:
+
+| Kind                                                                   | Why it hasn't run                                                                     |
+|------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| `branch.BackupSchedule`                                                | Neon answered `backup schedule creation is not enabled for this project`              |
+| `branch.CustomDomain`                                                  | Needs a domain with DNS records under the tester's control, and a deployed `Function` |
+| `functions.Function`                                                   | Reads its ZIP archive from a path in the provider pod                                 |
+| `functions.Trigger`                                                    | Needs a deployed `Function`                                                           |
+| `organization.MemberRole`, `organization.SpendingLimit`                | They change the organization the tests run in                                         |
+| `organization.VPCEndpointAssignment`, `project.VPCEndpointRestriction` | Need an AWS VPC endpoint                                                              |
+| `project.MemberRole`, `project.Permission`                             | Need a second Neon user                                                               |
 
 The Neon Terraform provider returns role passwords and connection URIs only
 through ephemeral resources, which Upjet doesn't generate. No managed resource
 writes them to a connection Secret.
+
+A `Function` reads its source from a ZIP archive at a path inside the provider
+pod, named by `zipFilePathSecretRef`. The provider has no other way to supply
+the source.
+
+A `JWKSURL` makes Neon create every role in `roleNames` that's missing, on the
+branch of the JWKS URL and on the default branch, and Neon keeps those roles
+when the `JWKSURL` is deleted. No managed resource owns such a role. The
+[`jwksurl.yaml`](examples/cluster/dataapi/v1alpha1/jwksurl.yaml) example
+avoids that: it puts the JWKS URL and a `Role` for its role on the default
+branch, and names the role through `roleNamesSelector`, which resolves only
+once the `Role` exists.
 
 ## Getting started
 

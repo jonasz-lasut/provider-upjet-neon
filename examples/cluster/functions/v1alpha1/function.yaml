@@ -1,0 +1,20 @@
+apiVersion: functions.neon.crossplane.io/v1alpha1
+kind: Function
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/function
+    upjet.upbound.io/manual-intervention: "needs a ZIP archive of the function source in the file system of the provider pod"
+  labels:
+    testing.upbound.io/example-name: functions-v1alpha1-function
+  name: example-function
+spec:
+  forProvider:
+    branchId: br-example-12345678
+    name: example-function
+    projectId: ${data.neon_project_id}
+    runtime: nodejs24
+    slug: hello
+    zipFilePathSecretRef:
+      key: path
+      name: example-function
+      namespace: crossplane-system

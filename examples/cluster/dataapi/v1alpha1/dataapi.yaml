@@ -1,0 +1,44 @@
+apiVersion: dataapi.neon.crossplane.io/v1alpha1
+kind: DataAPI
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/dataapi
+  labels:
+    testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+  name: example-data-api
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+    databaseName: neondb
+    projectId: ${data.neon_project_id}
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/dataapi
+  labels:
+    testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+  name: example-dataapi-endpoint
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+    projectId: ${data.neon_project_id}
+    type: read_write
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dataapi/v1alpha1/dataapi
+  labels:
+    testing.upbound.io/example-name: dataapi-v1alpha1-dataapi
+  name: example-dataapi-branch
+spec:
+  forProvider:
+    name: example-dataapi-branch
+    projectId: ${data.neon_project_id}

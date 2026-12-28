@@ -1,0 +1,41 @@
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: BackupSchedule
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/backupschedule
+    upjet.upbound.io/manual-intervention: "needs a project that Neon has enabled backup schedules for"
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-backupschedule
+  name: example-backup-schedule
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-backupschedule
+    projectId: ${data.neon_project_id}
+    schedule:
+    - frequency: daily
+      hour: 4
+      retentionSeconds: 86400
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/backupschedule
+    upjet.upbound.io/manual-intervention: "needs a project that Neon has enabled backup schedules for"
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-backupschedule
+  name: example-backupschedule-branch
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-backupschedule-branch
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

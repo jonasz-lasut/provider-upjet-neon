@@ -1,0 +1,55 @@
+apiVersion: auth.neon.m.crossplane.io/v1alpha1
+kind: Auth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/auth
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-auth
+  name: example-auth
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-auth
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Endpoint
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/auth
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-auth
+  name: example-auth-endpoint
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: auth-v1alpha1-auth
+    projectId: ${data.neon_project_id}
+    type: read_write
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: auth/v1alpha1/auth
+  labels:
+    testing.upbound.io/example-name: auth-v1alpha1-auth
+  name: example-auth-branch
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-auth-branch
+    projectId: ${data.neon_project_id}
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

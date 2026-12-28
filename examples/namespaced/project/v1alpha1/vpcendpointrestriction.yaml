@@ -1,0 +1,18 @@
+apiVersion: project.neon.m.crossplane.io/v1alpha1
+kind: VPCEndpointRestriction
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1alpha1/vpcendpointrestriction
+    upjet.upbound.io/manual-intervention: "needs an AWS VPC endpoint that is assigned to the organization"
+  labels:
+    testing.upbound.io/example-name: project-v1alpha1-vpcendpointrestriction
+  name: example-vpc-endpoint-restriction
+  namespace: crossplane-system
+spec:
+  forProvider:
+    label: example
+    projectId: ${data.neon_project_id}
+    vpcEndpointId: vpce-1234567890abcdef0
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default

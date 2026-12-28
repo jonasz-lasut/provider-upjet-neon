@@ -42,7 +42,7 @@ func (mg *DataAPI) ResolveReferences(ctx context.Context, c client.Reader) error
 
 	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
 		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.DatabaseName),
-		Extract:      resource.ExtractParamPath("name", false),
+		Extract:      resource.ExtractParamPath("name", true),
 		Namespace:    mg.GetNamespace(),
 		Reference:    mg.Spec.ForProvider.DatabaseNameRef,
 		Selector:     mg.Spec.ForProvider.DatabaseNameSelector,
@@ -93,7 +93,7 @@ func (mg *DataAPI) ResolveReferences(ctx context.Context, c client.Reader) error
 
 	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
 		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.DatabaseName),
-		Extract:      resource.ExtractParamPath("name", false),
+		Extract:      resource.ExtractParamPath("name", true),
 		Namespace:    mg.GetNamespace(),
 		Reference:    mg.Spec.InitProvider.DatabaseNameRef,
 		Selector:     mg.Spec.InitProvider.DatabaseNameSelector,
@@ -172,7 +172,7 @@ func (mg *JWKSURL) ResolveReferences(ctx context.Context, c client.Reader) error
 
 	mrsp, err = r.ResolveMultiple(ctx, reference.MultiNamespacedResolutionRequest{
 		CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.RoleNames),
-		Extract:       resource.ExtractParamPath("name", false),
+		Extract:       resource.ExtractParamPath("name", true),
 		Namespace:     mg.GetNamespace(),
 		References:    mg.Spec.ForProvider.RoleNamesRefs,
 		Selector:      mg.Spec.ForProvider.RoleNamesSelector,
@@ -223,7 +223,7 @@ func (mg *JWKSURL) ResolveReferences(ctx context.Context, c client.Reader) error
 
 	mrsp, err = r.ResolveMultiple(ctx, reference.MultiNamespacedResolutionRequest{
 		CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.RoleNames),
-		Extract:       resource.ExtractParamPath("name", false),
+		Extract:       resource.ExtractParamPath("name", true),
 		Namespace:     mg.GetNamespace(),
 		References:    mg.Spec.InitProvider.RoleNamesRefs,
 		Selector:      mg.Spec.InitProvider.RoleNamesSelector,

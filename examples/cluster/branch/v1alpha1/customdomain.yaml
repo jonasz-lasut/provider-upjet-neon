@@ -1,0 +1,16 @@
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: CustomDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/customdomain
+    upjet.upbound.io/manual-intervention: "needs a domain whose DNS records you control and a deployed Function"
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-customdomain
+  name: example-custom-domain
+spec:
+  forProvider:
+    branchId: br-example-12345678
+    domain: example.com
+    entityId: hello
+    entityType: function
+    projectId: ${data.neon_project_id}
