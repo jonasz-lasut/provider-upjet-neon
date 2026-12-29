@@ -5,6 +5,12 @@ echo "Running setup.sh"
 echo "Creating cloud credential secret..."
 ${KUBECTL} -n crossplane-system create secret generic provider-secret --from-literal=credentials="${UPTEST_CLOUD_CREDENTIALS}" --dry-run=client -o yaml | ${KUBECTL} apply -f -
 
+echo "Creating the function archive and restarting the provider to mount it..."
+archive="$(mktemp -d)/function.zip"
+zip --junk-paths --quiet "${archive}" "$(dirname "${BASH_SOURCE[0]}")/function/index.mjs"
+${KUBECTL} -n crossplane-system create configmap example-function-archive --from-file=function.zip="${archive}" --dry-run=client -o yaml | ${KUBECTL} apply -f -
+${KUBECTL} -n crossplane-system delete pod --selector pkg.crossplane.io/provider=provider-upjet-neon
+
 echo "Waiting until provider is healthy..."
 ${KUBECTL} wait provider.pkg --all --for condition=Healthy --timeout 5m
 
