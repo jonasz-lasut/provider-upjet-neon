@@ -39,6 +39,7 @@ config/                       Upjet provider configuration (hand-written)
   external_name.go            TF resource -> external-name strategy; the list of generated resources
   groups.go                   GroupMap: TF resource -> (API group, Kind)
   references.go               Cross-resource references, applied to both scopes
+  function.go                 zip_file_path of neon_function as an ordinary field, not a Secret reference
   provider.go                 GetProvider() (cluster); embeds schema.json + provider-metadata.yaml
   provider_namespaced.go      GetProviderNamespaced()
   generated.lst               TF resource names with a generated CRD (kept in sync by codegen)
@@ -65,6 +66,7 @@ cmd/
 package/crds/                 Generated CRD YAML (one file per resource per scope)
 examples/                     Hand-curated examples (used by uptest and the diff server tests)
 examples-generated/           Codegen output from the upstream docs (copy into examples/, then edit)
+docs/functions.md             How a Function gets its archive, for the team that runs the provider
 docs/RELEASING.md             Version scheme and how a package is published
 .work/                        Scratch: cloned TF provider docs, terraform workdir
 ```
@@ -138,11 +140,14 @@ Then run `make generate` and write the examples for both scopes.
   a user who has access to the project through the organization.
   `permission.yaml` names `john@example.com`, which Neon accepts.
 - **Function archive**: a `Function` reads its ZIP archive from a file in the
-  provider pod. `cluster/test/setup.sh` zips `cluster/test/function/index.mjs`
-  into the ConfigMap `example-function-archive` and restarts the provider,
-  and `examples/deploymentruntimeconfig.yaml`, which `make local-deploy`
-  applies, mounts that ConfigMap at `/functions`. Every file that needs a
-  `Function` creates one on a branch of its own, with the slug `hello`.
+  provider pod, named by `zipFilePath`. The upstream provider marks the path
+  sensitive, and `config/function.go` overrides that, because an admission
+  policy can only restrict a path it can read. `cluster/test/setup.sh` zips
+  `cluster/test/function/index.mjs` into the ConfigMap
+  `example-function-archive` and restarts the provider, and
+  `examples/deploymentruntimeconfig.yaml`, which `make local-deploy` applies,
+  mounts that ConfigMap at `/functions`. Every file that needs a `Function`
+  creates one on a branch of its own, with the slug `hello`.
 - **Neon constraints**: the examples work around seven.
   - Neon creates a `Role` and a `Database` through the branch's compute, and
     refuses to enable Neon Auth on a branch without a read-write endpoint, so

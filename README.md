@@ -40,13 +40,11 @@ The Neon Terraform provider returns role passwords and connection URIs only
 through ephemeral resources, which Upjet doesn't generate. No managed resource
 writes them to a connection Secret.
 
-A `Function` reads its source from a ZIP archive at a path inside the provider
-pod, named by `zipFilePathSecretRef`. The provider has no other way to supply
-the source. A `DeploymentRuntimeConfig` can mount the archive:
-[`examples/deploymentruntimeconfig.yaml`](examples/deploymentruntimeconfig.yaml)
-mounts a ConfigMap at `/functions`, and
-[`function.yaml`](examples/cluster/functions/v1alpha1/function.yaml) reads
-`/functions/function.zip`.
+A `Function` deploys a ZIP archive from a path inside the provider pod, named by
+`zipFilePath`. The provider has no other way to supply the source, so the team
+that runs the provider mounts the archives and decides which ones exist.
+[docs/functions.md](docs/functions.md) shows how to mount them from a Cloud
+Storage bucket and how to restrict the paths a tenant can name.
 
 Deleting an `organization.MemberRole` doesn't change the member's role back:
 the member keeps the role the resource set. Neon refuses a `Permission` for a
