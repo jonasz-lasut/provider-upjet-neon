@@ -25,6 +25,7 @@ func GetProviderNamespaced(_ context.Context) (*ujconfig.Provider, error) {
 		ujconfig.WithTerraformPluginFrameworkProvider(frameworkProvider()),
 		ujconfig.WithTerraformPluginFrameworkIncludeList(terraformPluginFrameworkResourceList()),
 		ujconfig.WithFeaturesPackage("internal/features"),
+		ujconfig.WithBasePackages(basePackages()),
 		ujconfig.WithSchemaTraversers(&ujconfig.SingletonListEmbedder{}),
 		ujconfig.WithDefaultResourceOptions(defaultResourceOptions()...),
 	)

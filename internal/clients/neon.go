@@ -44,28 +44,13 @@ var sdkConfigureMu sync.Mutex
 // only, because its connector consumes the configured client from Setup.Meta.
 func TerraformSetupBuilder(sdkProvider *schema.Provider, fwProvider fwprovider.Provider) terraform.SetupFn {
 	return func(ctx context.Context, client client.Client, mg resource.Managed) (terraform.Setup, error) {
-		pcSpec, err := resolveProviderConfig(ctx, client, mg)
-		if err != nil {
-			return terraform.Setup{}, errors.Wrap(err, "cannot resolve provider config")
-		}
-
-		data, err := resource.CommonCredentialExtractor(ctx, pcSpec.Credentials.Source, client, pcSpec.Credentials.CommonCredentialSelectors)
-		if err != nil {
-			return terraform.Setup{}, errors.Wrap(err, errExtractCredentials)
-		}
-
-		creds := map[string]any{}
-		if err := json.Unmarshal(data, &creds); err != nil {
-			return terraform.Setup{}, errors.Wrap(err, errUnmarshalCredentials)
-		}
-
-		configuration, err := buildConfiguration(creds)
+		key, err := APIKey(ctx, client, mg)
 		if err != nil {
 			return terraform.Setup{}, err
 		}
 
 		setup := terraform.Setup{
-			Configuration:     configuration,
+			Configuration:     map[string]any{keyAPIKey: key},
 			FrameworkProvider: fwProvider,
 		}
 		if isSDKv2Resource(sdkProvider, mg) {
@@ -83,18 +68,35 @@ func TerraformSetupBuilder(sdkProvider *schema.Provider, fwProvider fwprovider.P
 // the only argument of the upstream provider block.
 const keyAPIKey = "api_key"
 
-// buildConfiguration maps the credentials JSON onto the upstream provider's
-// configuration block. Keys the provider block does not know are dropped.
-// The API key is required here although the provider block marks it
-// optional: without it the upstream provider reads NEON_API_KEY from the
+// APIKey returns the Neon API key of the ProviderConfig a managed resource
+// references, and records that the resource uses it.
+func APIKey(ctx context.Context, client client.Client, mg resource.Managed) (string, error) {
+	pcSpec, err := resolveProviderConfig(ctx, client, mg)
+	if err != nil {
+		return "", errors.Wrap(err, "cannot resolve provider config")
+	}
+	data, err := resource.CommonCredentialExtractor(ctx, pcSpec.Credentials.Source, client, pcSpec.Credentials.CommonCredentialSelectors)
+	if err != nil {
+		return "", errors.Wrap(err, errExtractCredentials)
+	}
+	return parseAPIKey(data)
+}
+
+// parseAPIKey reads the API key from the credentials JSON and ignores its
+// other keys. The API key is required here although the provider block marks
+// it optional: without it the upstream provider reads NEON_API_KEY from the
 // environment of the provider pod, which would let one key serve every
 // ProviderConfig.
-func buildConfiguration(creds map[string]any) (map[string]any, error) {
+func parseAPIKey(credentials []byte) (string, error) {
+	creds := map[string]any{}
+	if err := json.Unmarshal(credentials, &creds); err != nil {
+		return "", errors.Wrap(err, errUnmarshalCredentials)
+	}
 	key, ok := creds[keyAPIKey].(string)
 	if !ok || key == "" {
-		return nil, errors.New(errMissingAPIKey)
+		return "", errors.New(errMissingAPIKey)
 	}
-	return map[string]any{keyAPIKey: key}, nil
+	return key, nil
 }
 
 // isSDKv2Resource reports whether the managed resource is implemented by the

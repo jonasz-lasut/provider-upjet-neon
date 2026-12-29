@@ -105,13 +105,13 @@ func TestResolveNamespacedSpec(t *testing.T) {
 	}
 }
 
-func TestBuildConfiguration(t *testing.T) {
+func TestParseAPIKey(t *testing.T) {
 	type args struct {
-		creds map[string]any
+		credentials string
 	}
 
 	type want struct {
-		cfg map[string]any
+		key string
 		err error
 	}
 
@@ -119,36 +119,36 @@ func TestBuildConfiguration(t *testing.T) {
 		args args
 		want want
 	}{
-		"APIKeyPassesThrough": {
-			args: args{creds: map[string]any{keyAPIKey: exampleAPIKey}},
-			want: want{cfg: map[string]any{keyAPIKey: exampleAPIKey}},
+		"APIKey": {
+			args: args{credentials: `{"api_key":"napi_example"}`},
+			want: want{key: exampleAPIKey},
 		},
-		"UnknownKeysDropped": {
-			args: args{creds: map[string]any{keyAPIKey: exampleAPIKey, "endpoint": "https://example.org", "retries": float64(3)}},
-			want: want{cfg: map[string]any{keyAPIKey: exampleAPIKey}},
+		"UnknownKeysIgnored": {
+			args: args{credentials: `{"api_key":"napi_example","endpoint":"https://example.org","retries":3}`},
+			want: want{key: exampleAPIKey},
 		},
 		"EmptyAPIKey": {
-			args: args{creds: map[string]any{keyAPIKey: ""}},
+			args: args{credentials: `{"api_key":""}`},
 			want: want{err: errors.New(errMissingAPIKey)},
 		},
 		"NonStringAPIKey": {
-			args: args{creds: map[string]any{keyAPIKey: float64(1)}},
+			args: args{credentials: `{"api_key":1}`},
 			want: want{err: errors.New(errMissingAPIKey)},
 		},
 		"NoCredentials": {
-			args: args{creds: map[string]any{}},
+			args: args{credentials: `{}`},
 			want: want{err: errors.New(errMissingAPIKey)},
 		},
 	}
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			got, err := buildConfiguration(tc.args.creds)
+			got, err := parseAPIKey([]byte(tc.args.credentials))
 			if diff := cmp.Diff(tc.want.err, err, test.EquateErrors()); diff != "" {
-				t.Errorf("buildConfiguration() error mismatch (-want +got):\n%s", diff)
+				t.Errorf("parseAPIKey() error mismatch (-want +got):\n%s", diff)
 			}
-			if diff := cmp.Diff(tc.want.cfg, got); diff != "" {
-				t.Errorf("buildConfiguration() mismatch (-want +got):\n%s", diff)
+			if diff := cmp.Diff(tc.want.key, got); diff != "" {
+				t.Errorf("parseAPIKey() mismatch (-want +got):\n%s", diff)
 			}
 		})
 	}

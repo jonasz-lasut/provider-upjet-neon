@@ -26,6 +26,15 @@ func (l *BranchList) GetItems() []resource.Managed {
 	return items
 }
 
+// GetItems of this ConnectionURIList.
+func (l *ConnectionURIList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
 // GetItems of this CustomDomainList.
 func (l *CustomDomainList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
@@ -62,8 +71,26 @@ func (l *RealtimeList) GetItems() []resource.Managed {
 	return items
 }
 
+// GetItems of this RealtimeSecretList.
+func (l *RealtimeSecretList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
 // GetItems of this RoleList.
 func (l *RoleList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this RolePasswordList.
+func (l *RolePasswordList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]

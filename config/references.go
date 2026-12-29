@@ -12,6 +12,7 @@ const (
 	resourceBranch   = "neon_branch"
 	resourceBucket   = "neon_bucket"
 	resourceDatabase = "neon_database"
+	resourceEndpoint = "neon_endpoint"
 	resourceFunction = "neon_function"
 	resourceProject  = "neon_project"
 	resourceRole     = "neon_role"

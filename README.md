@@ -13,7 +13,7 @@ and namespaced in `<group>.neon.m.crossplane.io`.
 |----------------|-----------------------------------------------------------------------------------------------------------------------|
 | `account`      | `APIKey`                                                                                                              |
 | `auth`         | `Auth`, `OAuthClient`, `OAuthProvider`, `OAuthServer`, `TrustedDomain`                                                |
-| `branch`       | `Branch`, `BackupSchedule`, `CustomDomain`, `Database`, `Endpoint`, `Realtime`, `Role`, `ServiceCredential`, `Snapshot` |
+| `branch`       | `Branch`, `BackupSchedule`, `ConnectionURI`, `CustomDomain`, `Database`, `Endpoint`, `Realtime`, `RealtimeSecret`, `Role`, `RolePassword`, `ServiceCredential`, `Snapshot` |
 | `dataapi`      | `DataAPI`, `JWKSURL`                                                                                                  |
 | `functions`    | `Function`, `Trigger`                                                                                                 |
 | `organization` | `APIKey`, `MemberRole`, `SpendingLimit`, `VPCEndpointAssignment`                                                      |
@@ -24,7 +24,7 @@ and namespaced in `<group>.neon.m.crossplane.io`.
 
 All resources are `v1alpha1`. No package is published yet.
 
-Twenty-six kinds have been created, imported and deleted against the Neon
+Twenty-nine kinds have been created, imported and deleted against the Neon
 API. `organization.MemberRole` passed the same test with the role its member
 already had, so the call that sets a role hasn't run.
 `organization.VPCEndpointAssignment` and `project.VPCEndpointRestriction`
@@ -36,9 +36,19 @@ organization on the Launch plan. On the Free plan Neon answered
 `backup schedule creation is not enabled for this project`. Neon also refuses
 a backup schedule on a branch that has a parent.
 
-The Neon Terraform provider returns role passwords and connection URIs only
-through ephemeral resources, which Upjet doesn't generate. No managed resource
-writes them to a connection Secret.
+Three kinds read a credential from Neon into their connection Secret and create
+nothing there. They correspond to the ephemeral resources of the Neon Terraform
+provider, and call the Neon API without it.
+
+| Kind                    | Keys of the connection Secret | Value                                                      |
+|-------------------------|-------------------------------|------------------------------------------------------------|
+| `branch.ConnectionURI`  | `uri`, `uri_pooler`           | Direct and pooled URI of a database, with the role's password |
+| `branch.RolePassword`   | `password`                    | Password of a role                                         |
+| `branch.RealtimeSecret` | `secret`                      | Secret a backend issues Neon Realtime tokens with          |
+
+Each reads its value again at every poll, 10 minutes apart by default, so a
+changed password takes up to that long to reach the Secret. Deleting one deletes
+the Secret and leaves the credential in Neon valid.
 
 A `Function` deploys a ZIP archive from a path inside the provider pod, named by
 `zipFilePath`. The provider has no other way to supply the source, so the team

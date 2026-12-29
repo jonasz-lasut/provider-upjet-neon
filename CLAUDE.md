@@ -23,6 +23,10 @@ a resource**). It is not a usage guide.
   terraform-plugin-framework, so every resource is listed in
   `terraformPluginFrameworkExternalNameConfigs` and `sdkProvider()` returns
   nil.
+- **Native kinds:** the upstream ephemeral resources become kinds that only
+  write a connection Secret. Upjet has no part in them: `cmd/generator/native`
+  generates them from the schemas in the linked provider, and `internal/native`
+  reads the values with the Neon SDK.
 - **Dual scope:** every resource is generated twice: cluster-scoped in
   `<group>.neon.crossplane.io` and namespaced in
   `<group>.neon.m.crossplane.io`. One configuration in `config/` serves both.
@@ -39,6 +43,7 @@ config/                       Upjet provider configuration (hand-written)
   external_name.go            TF resource -> external-name strategy; the list of generated resources
   groups.go                   GroupMap: TF resource -> (API group, Kind)
   references.go               Cross-resource references, applied to both scopes
+  native.go                   NativeKinds: TF ephemeral resource -> group, Kind and references of a native kind
   function.go                 zip_file_path of neon_function as an ordinary field, not a Secret reference
   provider.go                 GetProvider() (cluster); embeds schema.json + provider-metadata.yaml
   provider_namespaced.go      GetProviderNamespaced()
@@ -53,6 +58,7 @@ apis/                         Go API types. Hand-written: {cluster,namespaced}/v
   namespaced/<group>/v1alpha1/  (mirror)
 
 internal/
+  native/                     Native kinds: controller.go and external.go serve them all, read.go has one function per kind
   controller/{cluster,namespaced}/<group>/<resource>/   Generated controllers
   controller/{cluster,namespaced}/providerconfig/       Hand-written ProviderConfig controllers
   clients/neon.go             TerraformSetupBuilder: ProviderConfig -> credentials -> provider configuration
@@ -61,6 +67,7 @@ internal/
 
 cmd/
   generator/main.go           Codegen entrypoint (run by `make generate`)
+  generator/native/           Generator of the native kinds and its templates
   provider/main.go            Provider binary: `start` (default) and `internal diff-server`
 
 package/crds/                 Generated CRD YAML (one file per resource per scope)
@@ -116,6 +123,12 @@ docs/RELEASING.md             Version scheme and how a package is published
 
 Then run `make generate` and write the examples for both scopes.
 
+An ephemeral resource gets an entry in `NativeKinds` in `config/native.go` and a
+`Read<Kind>` function in `internal/native/read.go`. `make generate` stops at an
+upstream ephemeral resource without an entry. The
+[update-terraform-provider](.claude/skills/update-terraform-provider/SKILL.md)
+skill has the steps for it and for a new upstream version.
+
 ## Conventions
 
 - **Examples**: `examples/<scope>/<group>/v1alpha1/<kind-lowercase>.yaml`.
@@ -130,9 +143,9 @@ Then run `make generate` and write the examples for both scopes.
 - **Example project**: an example that needs a project sets
   `projectId: ${data.neon_project_id}`, the project kept for the tests, and
   one that needs a branch creates its own `Branch` there. uptest fills the
-  `${data.*}` values from its data source. Two examples create a `Project`
+  `${data.*}` values from its data source. Three examples create a `Project`
   of their own, with `orgId: ${data.neon_org_id}`: `project.yaml`, and
-  `realtime.yaml` for the reason below. Three set
+  `realtime.yaml` and `realtimesecret.yaml` for the reason below. Three set
   `branchId: ${data.neon_branch_id}`, the default branch of the project kept
   for the tests, also for the reasons below: `snapshot.yaml`,
   `backupschedule.yaml` and `jwksurl.yaml`. Both `memberrole.yaml` files set
@@ -166,8 +179,8 @@ Then run `make generate` and write the examples for both scopes.
     `jwksurl.yaml` therefore puts the JWKS URL and a `Role` for its role on
     the default branch.
   - `Realtime` turns on logical replication for the whole project, and Neon
-    can't turn it off again, so `realtime.yaml` creates a project of its own
-    with `enableLogicalReplication: true`.
+    can't turn it off again, so `realtime.yaml` and `realtimesecret.yaml` each
+    create a project of their own with `enableLogicalReplication: true`.
   - Deleting a `MemberRole` of an organization only removes it from the
     Terraform state, and the member keeps the role. The example therefore
     sets `viewer`, the role the test member has, so a run changes no role
@@ -196,8 +209,8 @@ Then run `make generate` and write the examples for both scopes.
 - `make reviewable` runs generate, lint and the unit tests.
   `cmd/provider/diffserver_test.go` plans every example through the diff
   server, so a new example is covered once it's in `examples/`. A kind whose
-  upstream plan calls the Neon API can't be planned offline: list it in
-  `plansThatCallNeon` in that file.
+  upstream plan calls the Neon API can't be planned offline, and Upjet has no
+  plan for a native kind: list it in `kindsWithoutPlan` in that file.
 - `make example-lint` validates the examples against the CRDs.
 - `make uptest` / `make e2e` run examples against the Neon API on a kind
   cluster. `cluster/test/setup.sh` creates the credentials secret from
@@ -227,7 +240,7 @@ Then run `make generate` and write the examples for both scopes.
   them. Leave out every file that has a `manual-intervention` annotation:
   uptest skips its resources, and a run with nothing left to apply fails.
 - The Launch plan includes ten branches in a project and charges for more,
-  and the examples that run unattended create sixteen in the project kept
+  and the examples that run unattended create eighteen in the project kept
   for the tests. Run them in batches, one after the other.
 - Deleting a `SpendingLimit` removes the limit of the organization. The
   `managementPolicies` of `spendinglimit.yaml` leave out `Delete`, so a run

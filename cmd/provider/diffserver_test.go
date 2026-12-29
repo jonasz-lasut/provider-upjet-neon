@@ -329,11 +329,16 @@ func TestDiffServerPlan(t *testing.T) {
 
 var documentSeparator = regexp.MustCompile(`(?m)^---\s*$`)
 
-// plansThatCallNeon lists the kinds, as "<group>/<kind>", whose upstream plan
-// modifier calls the Neon API with the configured arguments. The diff server
-// blocks the request, so it can't plan them.
-var plansThatCallNeon = map[string]bool{
-	"project/MemberRole": true,
+// kindsWithoutPlan maps the kinds the diff server can't plan, as
+// "<group>/<kind>", to the code it answers with.
+var kindsWithoutPlan = map[string]codes.Code{
+	// The upstream plan modifier calls the Neon API with the configured
+	// arguments, and the diff server blocks the request.
+	"project/MemberRole": codes.FailedPrecondition,
+	// upjet doesn't know the native kinds.
+	"branch/ConnectionURI":  codes.NotFound,
+	"branch/RealtimeSecret": codes.NotFound,
+	"branch/RolePassword":   codes.NotFound,
 }
 
 // TestExamplesPlanAsCreate plans every managed resource in examples/ as a
@@ -365,8 +370,8 @@ func TestExamplesPlanAsCreate(t *testing.T) {
 			name := fmt.Sprintf("%s/%s/%s/%d", scope, group, strings.TrimSuffix(filepath.Base(file), ".yaml"), i)
 			t.Run(name, func(t *testing.T) {
 				response, err := h.plan(t, document, "")
-				if plansThatCallNeon[group+"/"+u.GetKind()] {
-					if diff := cmp.Diff(codes.FailedPrecondition.String(), status.Code(err).String()); diff != "" {
+				if code, ok := kindsWithoutPlan[group+"/"+u.GetKind()]; ok {
+					if diff := cmp.Diff(code.String(), status.Code(err).String()); diff != "" {
 						t.Errorf("unexpected status code, -want +got:\n%s", diff)
 					}
 					return

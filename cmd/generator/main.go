@@ -13,6 +13,7 @@ import (
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/crossplane/upjet/v2/pkg/pipeline"
 
+	"github.com/jonasz-lasut/provider-upjet-neon/cmd/generator/native"
 	"github.com/jonasz-lasut/provider-upjet-neon/config"
 )
 
@@ -36,6 +37,7 @@ func main() {
 	dumpGeneratedResourceList(pc, generatedResourceList)
 	dumpSkippedResourcesCSV(pc, skippedResourcesCSV)
 	pipeline.Run(pc, pns, absRootDir)
+	kingpin.FatalIfError(native.Generate(context.Background(), pc.TerraformPluginFrameworkProvider, absRootDir), "Cannot generate the native kinds")
 }
 
 func dumpGeneratedResourceList(p *ujconfig.Provider, targetPath *string) {
