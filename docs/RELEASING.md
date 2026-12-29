@@ -31,14 +31,30 @@ Change all three, run `make generate`, and review the changes to the CRDs.
 
 ## Publishing a package
 
-Each workflow is started by hand from the Actions tab, on the ref to release,
-and takes the version as input.
+Both workflows are started by hand from the Actions tab and take the version
+as input.
 
-1. The Tag workflow creates the Git tag.
-2. The Publish Provider Package workflow builds the package and pushes it to
-   `ghcr.io/jonasz-lasut/provider-upjet-neon` with the version as its tag.
-3. The Supply Chain workflow signs the image with keyless cosign and attaches
-   an SBOM and a SLSA provenance attestation to it.
+1. The Tag workflow, started on the branch to release, creates the Git tag.
+2. The Publish Provider Package workflow, started on that tag, builds the
+   package and pushes it to `ghcr.io/jonasz-lasut/provider-upjet-neon` with
+   the version as its tag. Its last job calls the Supply Chain workflow, which
+   signs the image with keyless cosign and attaches an SBOM and a SLSA
+   provenance attestation to it.
+3. The GitHub release for the tag, also created by hand, announces the package.
+
+The Supply Chain workflow always runs as it is on `main`, so every version is
+signed with the same identity:
+
+```sh
+cosign verify \
+  --certificate-identity https://github.com/jonasz-lasut/provider-upjet-neon/.github/workflows/supplychain.yaml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  ghcr.io/jonasz-lasut/provider-upjet-neon:<version>
+```
+
+If the signing job fails after the push, start the Supply Chain workflow by
+hand on `main`. On any other ref the signature names that ref.
 
 The Grype Vulnerability Scan workflow scans the image of the latest GitHub
-release every Monday and uploads the findings to code scanning.
+release every Monday and uploads the findings to code scanning. GitHub never
+picks a prerelease as the latest, so a release marked as one isn't scanned.
