@@ -17,11 +17,14 @@ import (
 	trusteddomain "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/auth/trusteddomain"
 	backupschedule "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/backupschedule"
 	branch "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/branch"
+	connectionuri "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/connectionuri"
 	customdomain "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/customdomain"
 	database "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/database"
 	endpoint "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/endpoint"
 	realtime "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/realtime"
+	realtimesecret "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/realtimesecret"
 	role "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/role"
+	rolepassword "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/rolepassword"
 	servicecredential "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/servicecredential"
 	snapshot "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/branch/snapshot"
 	dataapi "github.com/jonasz-lasut/provider-upjet-neon/internal/controller/namespaced/dataapi/dataapi"
@@ -53,11 +56,14 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		trusteddomain.Setup,
 		backupschedule.Setup,
 		branch.Setup,
+		connectionuri.Setup,
 		customdomain.Setup,
 		database.Setup,
 		endpoint.Setup,
 		realtime.Setup,
+		realtimesecret.Setup,
 		role.Setup,
+		rolepassword.Setup,
 		servicecredential.Setup,
 		snapshot.Setup,
 		dataapi.Setup,
@@ -95,11 +101,14 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		trusteddomain.SetupGated,
 		backupschedule.SetupGated,
 		branch.SetupGated,
+		connectionuri.SetupGated,
 		customdomain.SetupGated,
 		database.SetupGated,
 		endpoint.SetupGated,
 		realtime.SetupGated,
+		realtimesecret.SetupGated,
 		role.SetupGated,
+		rolepassword.SetupGated,
 		servicecredential.SetupGated,
 		snapshot.SetupGated,
 		dataapi.SetupGated,
@@ -136,11 +145,14 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		trusteddomain.SetupWebhookWithManager,
 		backupschedule.SetupWebhookWithManager,
 		branch.SetupWebhookWithManager,
+		connectionuri.SetupWebhookWithManager,
 		customdomain.SetupWebhookWithManager,
 		database.SetupWebhookWithManager,
 		endpoint.SetupWebhookWithManager,
 		realtime.SetupWebhookWithManager,
+		realtimesecret.SetupWebhookWithManager,
 		role.SetupWebhookWithManager,
+		rolepassword.SetupWebhookWithManager,
 		servicecredential.SetupWebhookWithManager,
 		snapshot.SetupWebhookWithManager,
 		dataapi.SetupWebhookWithManager,
