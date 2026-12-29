@@ -22,7 +22,7 @@ and namespaced in `<group>.neon.m.crossplane.io`.
 
 ## Status
 
-All resources are `v1alpha1`. No package is published yet.
+All resources are `v1alpha1`.
 
 Twenty-nine kinds have been created, imported and deleted against the Neon
 API. `organization.MemberRole` passed the same test with the role its member
@@ -82,6 +82,10 @@ metadata:
 spec:
   package: ghcr.io/jonasz-lasut/provider-upjet-neon:v0.1.0-beta.5
 ```
+
+A Configuration that depends on a beta needs a constraint with a pre-release
+part, such as `>=v0.1.0-beta.5`. Crossplane doesn't match a beta with
+`>=v0.0.0`.
 
 Create a Secret that holds a Neon API key and a ProviderConfig that reads it:
 
