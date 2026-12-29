@@ -87,6 +87,37 @@ status:
     projectId: example-project-00000000
     protected: false
 `
+
+	// A function as the provider leaves it once version 1.0.0 is deployed.
+	// Neon doesn't return the path of the archive, so the observed one is the
+	// path the function was last deployed from.
+	observedFunction = `
+apiVersion: functions.neon.crossplane.io/v1alpha1
+kind: Function
+metadata:
+  name: example-function
+  annotations:
+    crossplane.io/external-name: example-project-00000000/br-example-branch-00000000/hello
+spec:
+  forProvider:
+    branchId: br-example-branch-00000000
+    name: example-function
+    projectId: example-project-00000000
+    runtime: nodejs24
+    slug: hello
+    zipFilePath: /functions/hello/1.0.0.zip
+  providerConfigRef:
+    name: default
+status:
+  atProvider:
+    branchId: br-example-branch-00000000
+    id: example-project-00000000/br-example-branch-00000000/hello
+    name: example-function
+    projectId: example-project-00000000
+    runtime: nodejs24
+    slug: hello
+    zipFilePath: /functions/hello/1.0.0.zip
+`
 )
 
 // A diffHarness plans managed resources with the diff gRPC server, which is
@@ -258,6 +289,22 @@ func TestDiffServerPlan(t *testing.T) {
 			want: want{
 				action:  diffv1alpha1.Action_ACTION_REPLACE,
 				changes: map[string]string{"spec.forProvider.name": "examplerole -> renamedrole (requires replace)"},
+			},
+		},
+		"UpToDateFunction": {
+			args: args{desired: observedFunction, actual: observedFunction},
+			want: want{action: diffv1alpha1.Action_ACTION_NO_OP},
+		},
+		// The diff server redacts by the schema of the upstream provider,
+		// which marks the path sensitive.
+		"UpdateOnNewFunctionArchivePath": {
+			args: args{
+				desired: strings.Replace(observedFunction, "1.0.0.zip", "1.1.0.zip", 1),
+				actual:  observedFunction,
+			},
+			want: want{
+				action:  diffv1alpha1.Action_ACTION_UPDATE,
+				changes: map[string]string{"spec.forProvider.zipFilePath": "ABSENCE_SENSITIVE -> ABSENCE_SENSITIVE"},
 			},
 		},
 	}

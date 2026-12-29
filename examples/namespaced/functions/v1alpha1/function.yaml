@@ -16,20 +16,10 @@ spec:
     projectId: ${data.neon_project_id}
     runtime: nodejs24
     slug: hello
-    zipFilePathSecretRef:
-      key: path
-      name: example-function
+    zipFilePath: /functions/function.zip
   providerConfigRef:
     kind: ClusterProviderConfig
     name: default
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: example-function
-  namespace: crossplane-system
-stringData:
-  path: /functions/function.zip
 ---
 apiVersion: branch.neon.m.crossplane.io/v1alpha1
 kind: Branch

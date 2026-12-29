@@ -53,8 +53,8 @@ type FunctionInitParameters struct {
 	// Hash of the ZIP archive, for example `filebase64sha256("function.zip")`. Set it so that a new archive at the same `zip_file_path` deploys the function again.
 	SourceCodeHash *string `json:"sourceCodeHash,omitempty" tf:"source_code_hash,omitempty"`
 
-	// Path to a local ZIP archive of the function source. Required on create. Changing it deploys the function again.
-	ZipFilePathSecretRef *v2.SecretKeySelector `json:"zipFilePathSecretRef,omitempty" tf:"-"`
+	// Path of the function's ZIP archive in the file system of the provider pod, for example `/functions/hello/1.0.0.zip`. The archive has to be mounted into the provider pod: see docs/functions.md in the provider repository. Required on create. Changing it deploys the function again.
+	ZipFilePath *string `json:"zipFilePath,omitempty" tf:"zip_file_path,omitempty"`
 }
 
 type FunctionObservation struct {
@@ -91,6 +91,9 @@ type FunctionObservation struct {
 
 	// Hash of the ZIP archive, for example `filebase64sha256("function.zip")`. Set it so that a new archive at the same `zip_file_path` deploys the function again.
 	SourceCodeHash *string `json:"sourceCodeHash,omitempty" tf:"source_code_hash,omitempty"`
+
+	// Path of the function's ZIP archive in the file system of the provider pod, for example `/functions/hello/1.0.0.zip`. The archive has to be mounted into the provider pod: see docs/functions.md in the provider repository. Required on create. Changing it deploys the function again.
+	ZipFilePath *string `json:"zipFilePath,omitempty" tf:"zip_file_path,omitempty"`
 }
 
 type FunctionParameters struct {
@@ -141,9 +144,9 @@ type FunctionParameters struct {
 	// +kubebuilder:validation:Optional
 	SourceCodeHash *string `json:"sourceCodeHash,omitempty" tf:"source_code_hash,omitempty"`
 
-	// Path to a local ZIP archive of the function source. Required on create. Changing it deploys the function again.
+	// Path of the function's ZIP archive in the file system of the provider pod, for example `/functions/hello/1.0.0.zip`. The archive has to be mounted into the provider pod: see docs/functions.md in the provider repository. Required on create. Changing it deploys the function again.
 	// +kubebuilder:validation:Optional
-	ZipFilePathSecretRef *v2.SecretKeySelector `json:"zipFilePathSecretRef,omitempty" tf:"-"`
+	ZipFilePath *string `json:"zipFilePath,omitempty" tf:"zip_file_path,omitempty"`
 }
 
 // FunctionSpec defines the desired state of Function

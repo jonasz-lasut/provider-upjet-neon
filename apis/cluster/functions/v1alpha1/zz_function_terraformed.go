@@ -21,7 +21,7 @@ func (mg *Function) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this Function
 func (tr *Function) GetConnectionDetailsMapping() map[string]string {
-	return map[string]string{"environment_variables": "environmentVariablesSecretRef", "zip_file_path": "zipFilePathSecretRef"}
+	return map[string]string{"environment_variables": "environmentVariablesSecretRef"}
 }
 
 // GetObservation of this Function
