@@ -149,10 +149,12 @@ make e2e        # deploy to a kind cluster and run the uptest end-to-end tests
 computes plans from the resources in each request, without credentials and
 without calling the Neon API.
 
+[CONTRIBUTING.md](CONTRIBUTING.md) lists the steps to a pull request, and
 [CLAUDE.md](CLAUDE.md) describes the repository layout and the steps to add a
 resource.
 
 ## Reporting issues
 
 Open an [issue](https://github.com/jonasz-lasut/provider-upjet-neon/issues) for
-a bug report, a feature request or a question.
+a bug report, a feature request or a question. Report a vulnerability as
+described in [SECURITY.md](SECURITY.md).
