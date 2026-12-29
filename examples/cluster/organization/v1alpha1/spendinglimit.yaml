@@ -9,4 +9,5 @@ metadata:
 spec:
   forProvider:
     orgId: ${data.neon_org_id}
-    spendingLimitCents: 10000
+    spendingLimitCents: 500
+  managementPolicies: [Create, Observe, Update, LateInitialize]
