@@ -255,19 +255,13 @@ spec:
                       Set it so that a new archive at the same `zip_file_path` deploys
                       the function again.
                     type: string
-                  zipFilePathSecretRef:
-                    description: Path to a local ZIP archive of the function source.
-                      Required on create. Changing it deploys the function again.
-                    properties:
-                      key:
-                        type: string
-                      name:
-                        description: Name of the secret.
-                        type: string
-                    required:
-                    - key
-                    - name
-                    type: object
+                  zipFilePath:
+                    description: 'Path of the function''s ZIP archive in the file
+                      system of the provider pod, for example `/functions/hello/1.0.0.zip`.
+                      The archive has to be mounted into the provider pod: see docs/functions.md
+                      in the provider repository. Required on create. Changing it
+                      deploys the function again.'
+                    type: string
                 type: object
               initProvider:
                 description: |-
@@ -471,19 +465,13 @@ spec:
                       Set it so that a new archive at the same `zip_file_path` deploys
                       the function again.
                     type: string
-                  zipFilePathSecretRef:
-                    description: Path to a local ZIP archive of the function source.
-                      Required on create. Changing it deploys the function again.
-                    properties:
-                      key:
-                        type: string
-                      name:
-                        description: Name of the secret.
-                        type: string
-                    required:
-                    - key
-                    - name
-                    type: object
+                  zipFilePath:
+                    description: 'Path of the function''s ZIP archive in the file
+                      system of the provider pod, for example `/functions/hello/1.0.0.zip`.
+                      The archive has to be mounted into the provider pod: see docs/functions.md
+                      in the provider repository. Required on create. Changing it
+                      deploys the function again.'
+                    type: string
                 type: object
               managementPolicies:
                 default:
@@ -600,6 +588,13 @@ spec:
                     description: Hash of the ZIP archive, for example `filebase64sha256("function.zip")`.
                       Set it so that a new archive at the same `zip_file_path` deploys
                       the function again.
+                    type: string
+                  zipFilePath:
+                    description: 'Path of the function''s ZIP archive in the file
+                      system of the provider pod, for example `/functions/hello/1.0.0.zip`.
+                      The archive has to be mounted into the provider pod: see docs/functions.md
+                      in the provider repository. Required on create. Changing it
+                      deploys the function again.'
                     type: string
                 type: object
               conditions:

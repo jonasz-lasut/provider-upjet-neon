@@ -39,6 +39,7 @@ config/                       Upjet provider configuration (hand-written)
   external_name.go            TF resource -> external-name strategy; the list of generated resources
   groups.go                   GroupMap: TF resource -> (API group, Kind)
   references.go               Cross-resource references, applied to both scopes
+  function.go                 zip_file_path of neon_function as an ordinary field, not a Secret reference
   provider.go                 GetProvider() (cluster); embeds schema.json + provider-metadata.yaml
   provider_namespaced.go      GetProviderNamespaced()
   generated.lst               TF resource names with a generated CRD (kept in sync by codegen)
@@ -65,6 +66,7 @@ cmd/
 package/crds/                 Generated CRD YAML (one file per resource per scope)
 examples/                     Hand-curated examples (used by uptest and the diff server tests)
 examples-generated/           Codegen output from the upstream docs (copy into examples/, then edit)
+docs/functions.md             How a Function gets its archive, for the team that runs the provider
 docs/RELEASING.md             Version scheme and how a package is published
 .work/                        Scratch: cloned TF provider docs, terraform workdir
 ```
@@ -129,22 +131,34 @@ Then run `make generate` and write the examples for both scopes.
   one that needs a branch creates its own `Branch` there. uptest fills the
   `${data.*}` values from its data source. Two examples create a `Project`
   of their own, with `orgId: ${data.neon_org_id}`: `project.yaml`, and
-  `realtime.yaml` for the reason below. Two set
+  `realtime.yaml` for the reason below. Three set
   `branchId: ${data.neon_branch_id}`, the default branch of the project kept
-  for the tests, also for the reasons below: `snapshot.yaml` and
-  `jwksurl.yaml`. Both `memberrole.yaml` files set
+  for the tests, also for the reasons below: `snapshot.yaml`,
+  `backupschedule.yaml` and `jwksurl.yaml`. Both `memberrole.yaml` files set
   `memberId: ${data.neon_member_id}`, a member of the organization who isn't
   an admin. That member can't be the grantee of a `Permission`: Neon refuses
   a user who has access to the project through the organization.
-- **Neon constraints**: the examples work around six.
+  `permission.yaml` names `john@example.com`, which Neon accepts.
+- **Function archive**: a `Function` reads its ZIP archive from a file in the
+  provider pod, named by `zipFilePath`. The upstream provider marks the path
+  sensitive, and `config/function.go` overrides that, because an admission
+  policy can only restrict a path it can read. `cluster/test/setup.sh` zips
+  `cluster/test/function/index.mjs` into the ConfigMap
+  `example-function-archive` and restarts the provider, and
+  `examples/deploymentruntimeconfig.yaml`, which `make local-deploy` applies,
+  mounts that ConfigMap at `/functions`. Every file that needs a `Function`
+  creates one on a branch of its own, with the slug `hello`.
+- **Neon constraints**: the examples work around seven.
   - Neon creates a `Role` and a `Database` through the branch's compute, and
     refuses to enable Neon Auth on a branch without a read-write endpoint, so
     each of them on a `Branch` needs a read-write `Endpoint` on that branch
     in the same file.
   - Neon can't enable Neon Auth again on a branch where it was disabled, so
     every file that needs an `Auth` enables it on a branch of its own.
-  - Neon takes snapshots of root branches only, and a `Branch` always has a
-    parent, so `snapshot.yaml` takes one of the default branch.
+  - Neon takes snapshots of root branches only, by request or on a
+    schedule, and a `Branch` always has a parent. `snapshot.yaml` therefore
+    takes one of the default branch, and `backupschedule.yaml` sets the
+    schedule of the default branch.
   - A JWKS URL makes Neon create each role it names that is missing, on the
     branch of the JWKS URL and on the default branch, and Neon keeps the
     role when the JWKS URL is deleted. No managed resource owns such a role.
@@ -157,6 +171,11 @@ Then run `make generate` and write the examples for both scopes.
     Terraform state, and the member keeps the role. The example therefore
     sets `viewer`, the role the test member has, so a run changes no role
     and never calls the update.
+  - Neon registers a custom domain before its DNS records exist, so
+    `customdomain.yaml` names a host in `example.com`. `entityId` has no
+    reference, so the first create can fail with
+    `function not visible on branch`. It's retried until Neon has the
+    `Function` with that slug.
 - **Manual intervention**: an example that needs setup outside the cluster
   has `upjet.upbound.io/manual-intervention` on every managed resource, with
   the reason as its value. uptest skips such a resource.
@@ -182,7 +201,9 @@ Then run `make generate` and write the examples for both scopes.
 - `make uptest` / `make e2e` run examples against the Neon API on a kind
   cluster. `cluster/test/setup.sh` creates the credentials secret from
   `UPTEST_CLOUD_CREDENTIALS` and a default ProviderConfig of each scope.
-  `UPTEST_DATASOURCE_PATH` names a YAML file with four keys: `neon_org_id`,
+  `UPTEST_DATASOURCE_PATH` names a YAML file with four keys: `neon_org_id`
+  (an organization on the Launch or Scale plan, which `SpendingLimit` and
+  `BackupSchedule` need),
   `neon_project_id` (the project kept for the tests), `neon_branch_id` (its
   default branch) and `neon_member_id` (a member of the organization with
   the `viewer` role). For a local run, keep `{"api_key": "<key>"}` in
@@ -204,6 +225,8 @@ Then run `make generate` and write the examples for both scopes.
 - Run the cluster-scoped examples only: the namespaced ones are copies of
   them. Leave out every file that has a `manual-intervention` annotation:
   uptest skips its resources, and a run with nothing left to apply fails.
-- The plan of the test organization allows ten branches in a project, and
-  the examples that run unattended create thirteen in the project kept for
-  the tests. Run them in batches, one after the other.
+- The Launch plan includes ten branches in a project and charges for more,
+  and the examples that run unattended create sixteen in the project kept
+  for the tests. Run them in batches, one after the other.
+- Deleting a `SpendingLimit` removes the limit of the organization, so a run
+  of `spendinglimit.yaml` leaves the test organization without one.

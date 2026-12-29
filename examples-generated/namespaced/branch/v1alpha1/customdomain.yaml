@@ -44,9 +44,7 @@ spec:
         testing.upbound.io/example-name: example
     runtime: nodejs24
     slug: hello
-    zipFilePathSecretRef:
-      key: example-key
-      name: example-secret
+    zipFilePath: path/to/your/function/deployment.zip
 
 ---
 

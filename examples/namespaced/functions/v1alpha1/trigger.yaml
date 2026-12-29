@@ -3,19 +3,62 @@ kind: Trigger
 metadata:
   annotations:
     meta.upbound.io/example-id: functions/v1alpha1/trigger
-    upjet.upbound.io/manual-intervention: "needs a deployed Function"
   labels:
     testing.upbound.io/example-name: functions-v1alpha1-trigger
   name: example-trigger
   namespace: crossplane-system
 spec:
   forProvider:
-    branchId: br-example-12345678
-    cron: "*/5 * * * *"
-    functionSlug: hello
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: functions-v1alpha1-trigger
+    cron: "0 4 * * *"
+    functionSlugSelector:
+      matchLabels:
+        testing.upbound.io/example-name: functions-v1alpha1-trigger
     name: example-trigger
     projectId: ${data.neon_project_id}
     type: schedule
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: functions.neon.m.crossplane.io/v1alpha1
+kind: Function
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/trigger
+  labels:
+    testing.upbound.io/example-name: functions-v1alpha1-trigger
+  name: example-trigger-function
+  namespace: crossplane-system
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: functions-v1alpha1-trigger
+    name: example-trigger-function
+    projectId: ${data.neon_project_id}
+    runtime: nodejs24
+    slug: hello
+    zipFilePath: /functions/function.zip
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/trigger
+  labels:
+    testing.upbound.io/example-name: functions-v1alpha1-trigger
+  name: example-trigger-branch
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-trigger-branch
+    projectId: ${data.neon_project_id}
   providerConfigRef:
     kind: ClusterProviderConfig
     name: default

@@ -22,10 +22,7 @@ spec:
     runtime: nodejs24
     slug: hello
     sourceCodeHash: ${data.archive_file.function.output_base64sha256}
-    zipFilePathSecretRef:
-      key: attribute.function.output_path
-      name: example-
-      namespace: upbound-system
+    zipFilePath: ${data.archive_file.function.output_path}
 
 ---
 

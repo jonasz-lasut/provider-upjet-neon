@@ -3,11 +3,10 @@ kind: Permission
 metadata:
   annotations:
     meta.upbound.io/example-id: project/v1alpha1/permission
-    upjet.upbound.io/manual-intervention: "needs the email address of a Neon user who isn't a member of the organization"
   labels:
     testing.upbound.io/example-name: project-v1alpha1-permission
   name: example-permission
 spec:
   forProvider:
-    grantee: user@example.com
+    grantee: john@example.com
     projectId: ${data.neon_project_id}

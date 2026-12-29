@@ -23,3 +23,12 @@ spec:
                   scheme: HTTP
                   port: readyz
                   path: /readyz
+              volumeMounts:
+                - name: function-archive
+                  mountPath: /functions
+                  readOnly: true
+          volumes:
+            - name: function-archive
+              configMap:
+                name: example-function-archive
+                optional: true
