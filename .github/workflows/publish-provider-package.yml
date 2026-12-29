@@ -33,3 +33,12 @@ jobs:
       registry_org: jonasz-lasut
     secrets:
       GHCR_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+  # The call names main, not ./, so the signing certificate names
+  # supplychain.yaml@refs/heads/main whichever ref this run publishes.
+  # renovate.json5 keeps the reference from being pinned to a commit.
+  sign:
+    needs: publish-provider-package
+    uses: jonasz-lasut/provider-upjet-neon/.github/workflows/supplychain.yaml@main
+    with:
+      version: ${{ github.event.inputs.version }}
