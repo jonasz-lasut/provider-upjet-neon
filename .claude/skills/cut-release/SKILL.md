@@ -96,14 +96,19 @@ Leave out `go-version`, whose default is the Go version of `go.mod`.
 
 The last job, `sign`, calls `supplychain.yaml` as it is on `main`. It resolves
 the version's tag to a digest, then signs and attests that digest. If `sign`
-fails after the package was pushed, the package is public and unsigned. Report
-it, and once the cause is fixed on `main`, sign the package by hand:
+fails after the package was pushed, the package is public and unsigned, and
+`supplychain.yaml` can't be started on its own. Report the cause. When it was
+temporary, re-run the failed job:
 
 ```bash
-gh workflow run "Supply Chain" --ref main -f version="$VERSION"
+gh run rerun <databaseId> --failed
 ```
 
-Only `main` gives the signature the identity that step 6 checks.
+That uses the same commit of `supplychain.yaml` as the first attempt. When the
+cause is in that file, it has to be fixed on `main` first, and only a re-run of
+all jobs (`gh run rerun <databaseId>`) picks the fix up. It also builds and
+pushes the package again, which can move the version to another digest, so ask
+the maintainer before starting it.
 
 ## 6. Verify the signature
 
@@ -149,4 +154,3 @@ the dispatch. Each run has to succeed before the next step.
 |----------------------------|------------|----------------------|
 | `Tag`                      | `main`     | `version`, `message` |
 | `Publish Provider Package` | `$VERSION` | `version`            |
-| `Supply Chain`             | `main`     | `version`            |

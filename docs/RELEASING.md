@@ -52,8 +52,10 @@ cosign verify \
   ghcr.io/jonasz-lasut/provider-upjet-neon:<version>
 ```
 
-If the signing job fails after the push, start the Supply Chain workflow by
-hand on `main`. On any other ref the signature names that ref.
+If the signing job fails after the push, re-run the failed jobs of the publish
+run. GitHub then uses the same commit of `supplychain.yaml` as before, so a fix
+to that file on `main` needs a re-run of all jobs, which also builds and pushes
+the package again.
 
 The Grype Vulnerability Scan workflow scans the image of the latest GitHub
 release every Monday and uploads the findings to code scanning. GitHub never

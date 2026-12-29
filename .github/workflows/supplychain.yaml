@@ -4,9 +4,8 @@
 
 name: Supply Chain
 
-# Publish Provider Package calls this workflow at main as its last job. Start
-# it by hand, from main, only to sign a published package again. Either way the
-# signing certificate names
+# Publish Provider Package calls this workflow at main as its last job, which is
+# the only way to start it. The signing certificate names
 # https://github.com/jonasz-lasut/provider-upjet-neon/.github/workflows/supplychain.yaml@refs/heads/main
 on:
   workflow_call:
@@ -15,11 +14,6 @@ on:
         description: "Version string to use while attesting and signing the package (e.g. v0.1.0-beta.5)"
         required: true
         type: string
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Version string to use while attesting and signing the package (e.g. v0.1.0-beta.5)"
-        required: true
 
 permissions:
   contents: read
