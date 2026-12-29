@@ -68,6 +68,7 @@ examples/                     Hand-curated examples (used by uptest and the diff
 examples-generated/           Codegen output from the upstream docs (copy into examples/, then edit)
 docs/functions.md             How a Function gets its archive, for the team that runs the provider
 docs/RELEASING.md             Version scheme and how a package is published
+.claude/skills/               Agent skills
 .work/                        Scratch: cloned TF provider docs, terraform workdir
 ```
 
