@@ -1,3 +1,10 @@
-## Code of Conduct
+<!--
+SPDX-FileCopyrightText: 2026 The Crossplane Authors <https://crossplane.io>
 
-Upjet is under [the Apache 2.0 license](LICENSE) with [notice](NOTICE).
+SPDX-License-Identifier: CC-BY-4.0
+-->
+
+# Community code of conduct
+
+This project follows the
+[CNCF Code of Conduct](https://github.com/cncf/foundation/blob/main/code-of-conduct.md).
