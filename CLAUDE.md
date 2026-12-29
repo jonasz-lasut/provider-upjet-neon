@@ -228,5 +228,6 @@ Then run `make generate` and write the examples for both scopes.
 - The Launch plan includes ten branches in a project and charges for more,
   and the examples that run unattended create sixteen in the project kept
   for the tests. Run them in batches, one after the other.
-- Deleting a `SpendingLimit` removes the limit of the organization, so a run
-  of `spendinglimit.yaml` leaves the test organization without one.
+- Deleting a `SpendingLimit` removes the limit of the organization. The
+  `managementPolicies` of `spendinglimit.yaml` leave out `Delete`, so a run
+  leaves the test organization with the limit the example sets, 500 cents.
