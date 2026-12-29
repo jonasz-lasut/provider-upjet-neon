@@ -1,17 +1,19 @@
 ---
 name: remediate-cves
-description: Use when asked to fix CVEs, GHSA advisories, or Grype and code-scanning findings on a provider-upjet-neon release, or to cut a security release (e.g. "fix the CVEs from grype", "patch the vulnerabilities on the latest release"). Not for routine dependency updates, which Renovate proposes, and not for moving to another upstream version (see docs/RELEASING.md).
+description: Use when asked to fix CVEs, GHSA advisories, or Grype and code-scanning findings on a stable provider-upjet-neon release, or to cut a security release (e.g. "fix the CVEs from grype", "patch the vulnerabilities on the latest release"). Not for routine dependency updates, which Renovate proposes, and not for moving to another upstream version (see docs/RELEASING.md).
 ---
 
 # Remediating CVEs
 
 `.github/workflows/grype-scan.yaml` scans the image of the latest GitHub release
 every Monday and uploads the findings to code scanning under
-`refs/tags/<version>`. Fixing them takes a new release, cut from the affected
+`refs/tags/<version>`. Fixing them takes a patch release, cut from the affected
 one so that it contains the fixes and nothing else that was merged to `main`.
 
-Two rules hold throughout:
+Three rules hold throughout:
 
+- **Only stable releases are patched.** Betas are pre-releases: a fix for one is
+  an ordinary pull request against `main`, and it comes with the next version.
 - **Never bump `github.com/neondatabase/terraform-provider-neon` to fix a
   CVE.** Another upstream version changes the generated CRDs and the provider's
   own version number, so it's a change of its own (see `docs/RELEASING.md`). If
@@ -22,14 +24,17 @@ Two rules hold throughout:
 
 ```bash
 git fetch origin --tags
-TAG=$(gh release view --json tagName -q .tagName)   # v0.1.0-beta.5
-BRANCH="release-${TAG#v}"                           # release-0.1.0-beta.5
+TAG=$(gh release view --json tagName -q .tagName)   # v0.1.0
+PATCH="${TAG##*.}"
+VERSION="${TAG%.*}.$((PATCH + 1))"                  # v0.1.1
+BRANCH="release-$(echo "${TAG#v}" | cut -d. -f1,2)" # release-0.1
 git switch "$BRANCH" || git switch -c "$BRANCH" "$TAG"
 ```
 
-The branch starts at the tag, never at the head of `main`. Its name contains the
-whole version because several betas have the same `X.Y`, and CI runs on every
-`release-*` branch. `release not found` means there's no release to fix.
+The latest release is never a pre-release, so `release not found` means there's
+no stable release and nothing to patch. The branch starts at the first tag it
+patches, never at the head of `main`, and later patches continue on it. CI runs
+on every `release-*` branch.
 
 ## 2. List the findings
 
@@ -120,13 +125,7 @@ Every alert from step 2 is in one of three groups:
 - **No fixed version exists.** Name it in step 5, where the maintainer decides
   whether to release without it.
 
-## 5. Get the version and confirmation
-
-`docs/RELEASING.md` has no version for a fix between two upstream releases, so
-ask the maintainer for it and set `VERSION`. It has to be a semantic version
-that sorts after `$TAG`, and it can't be the next beta number, which belongs to
-the next upstream beta. The maintainer can also decide to land the fixes on
-`main` and wait for the next regular release.
+## 5. Get confirmation
 
 Write release notes that list each finding and what it affected to a file
 outside the repository, and set `NOTES` to its path. Show the maintainer the
@@ -142,11 +141,12 @@ gh run list --workflow CI --branch "$BRANCH" --commit "$SHA" --json databaseId,c
 ```
 
 Once CI succeeds on `$SHA`, follow steps 4 to 7 of
-[cut-release](../cut-release/SKILL.md) with two differences:
+[cut-release](../cut-release/SKILL.md) with one difference: the Tag workflow
+runs on the branch.
 
-- The Tag workflow runs on the branch:
-  `gh workflow run Tag --ref "$BRANCH" -f version="$VERSION" -f message="Security release $VERSION"`.
-- `gh release create` gets `--latest`, so the next scan covers this release.
+```bash
+gh workflow run Tag --ref "$BRANCH" -f version="$VERSION" -f message="Security release $VERSION"
+```
 
 Publish Provider Package still runs on the new tag, and still signs the package
 itself.

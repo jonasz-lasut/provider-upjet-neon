@@ -17,6 +17,10 @@ The upstream provider has published betas only so far. `main` is generated
 from `0.19.0-beta.5`, so its package is `v0.1.0-beta.5`, and `v0.1.0` follows
 upstream `0.19.0`.
 
+Betas are pre-releases and aren't patched: a fix lands on `main` and comes with
+the next version. A stable release is patched as `v0.x.1`, `v0.x.2` and so on,
+from a `release-0.x` branch that starts at its tag.
+
 ## Moving to another upstream version
 
 The upstream version is written in three places, which must agree:
@@ -41,6 +45,7 @@ as input.
    signs the image with keyless cosign and attaches an SBOM and a SLSA
    provenance attestation to it.
 3. The GitHub release for the tag, also created by hand, announces the package.
+   The release of a beta is marked as a pre-release.
 
 The Supply Chain workflow always runs as it is on `main`, so every version is
 signed with the same identity:
@@ -58,5 +63,5 @@ to that file on `main` needs a re-run of all jobs, which also builds and pushes
 the package again.
 
 The Grype Vulnerability Scan workflow scans the image of the latest GitHub
-release every Monday and uploads the findings to code scanning. GitHub never
-picks a prerelease as the latest, so a release marked as one isn't scanned.
+release every Monday and uploads the findings to code scanning. A pre-release is
+never the latest, so betas aren't scanned.

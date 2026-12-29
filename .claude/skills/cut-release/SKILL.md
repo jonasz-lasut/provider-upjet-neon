@@ -35,12 +35,13 @@ VERSION="v0.${MINOR}.0$(echo "$UPSTREAM" | rg -o -- '-beta\.[0-9]+$')"  # v0.1.0
 [ -z "$LAST" ] || git show "$LAST:Makefile" | rg '^export TERRAFORM_PROVIDER_VERSION'
 ```
 
-Stop and ask the maintainer for the version in two cases, because
-`docs/RELEASING.md` has no rule for them:
+Stop and report in two cases:
 
-- `$LAST` was generated from the same upstream version, so this would be a
-  second release for it.
-- `$UPSTREAM` is neither `0.Y.0` nor `0.Y.0-beta.Z`.
+- `$LAST` was generated from the same upstream version. A beta isn't patched, so
+  what `main` has gained since waits for the next upstream version. A stable
+  release is patched with [remediate-cves](../remediate-cves/SKILL.md).
+- `$UPSTREAM` is neither `0.Y.0` nor `0.Y.0-beta.Z`, which `docs/RELEASING.md`
+  has no version for.
 
 ## 2. Check that `main` is ready
 
@@ -128,15 +129,15 @@ isn't public: ask the maintainer to change that in the package settings.
 
 ## 7. Create the GitHub release
 
+For a beta:
+
 ```bash
-gh release create "$VERSION" --verify-tag --title "$VERSION" --notes-file "$NOTES"
+gh release create "$VERSION" --verify-tag --title "$VERSION" --notes-file "$NOTES" --prerelease
 ```
 
-Don't pass `--prerelease`, not even for a beta. The Grype Vulnerability Scan
-workflow scans the release GitHub calls the latest, and that's never a
-prerelease. Once a stable release exists, ask the maintainer whether a beta
-should replace it as the latest: `--latest=false` keeps the scan on the stable
-one.
+For a stable version, `--latest` takes the place of `--prerelease`. The Grype
+Vulnerability Scan workflow scans the latest release, which is never a
+pre-release.
 
 Report the version, the digest `cosign verify` printed, and the release URL.
 
