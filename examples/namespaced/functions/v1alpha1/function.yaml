@@ -3,14 +3,15 @@ kind: Function
 metadata:
   annotations:
     meta.upbound.io/example-id: functions/v1alpha1/function
-    upjet.upbound.io/manual-intervention: "needs a ZIP archive of the function source in the file system of the provider pod"
   labels:
     testing.upbound.io/example-name: functions-v1alpha1-function
   name: example-function
   namespace: crossplane-system
 spec:
   forProvider:
-    branchId: br-example-12345678
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: functions-v1alpha1-function
     name: example-function
     projectId: ${data.neon_project_id}
     runtime: nodejs24
@@ -18,6 +19,31 @@ spec:
     zipFilePathSecretRef:
       key: path
       name: example-function
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: default
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: example-function
+  namespace: crossplane-system
+stringData:
+  path: /functions/function.zip
+---
+apiVersion: branch.neon.m.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: functions/v1alpha1/function
+  labels:
+    testing.upbound.io/example-name: functions-v1alpha1-function
+  name: example-function-branch
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: example-function-branch
+    projectId: ${data.neon_project_id}
   providerConfigRef:
     kind: ClusterProviderConfig
     name: default

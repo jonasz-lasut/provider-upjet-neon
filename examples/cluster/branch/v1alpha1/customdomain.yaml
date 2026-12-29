@@ -3,14 +3,58 @@ kind: CustomDomain
 metadata:
   annotations:
     meta.upbound.io/example-id: branch/v1alpha1/customdomain
-    upjet.upbound.io/manual-intervention: "needs a domain whose DNS records you control and a deployed Function"
   labels:
     testing.upbound.io/example-name: branch-v1alpha1-customdomain
   name: example-custom-domain
 spec:
   forProvider:
-    branchId: br-example-12345678
-    domain: example.com
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-customdomain
+    domain: example-custom-domain.example.com
     entityId: hello
     entityType: function
+    projectId: ${data.neon_project_id}
+---
+apiVersion: functions.neon.crossplane.io/v1alpha1
+kind: Function
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/customdomain
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-customdomain
+  name: example-customdomain-function
+spec:
+  forProvider:
+    branchIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: branch-v1alpha1-customdomain
+    name: example-customdomain-function
+    projectId: ${data.neon_project_id}
+    runtime: nodejs24
+    slug: hello
+    zipFilePathSecretRef:
+      key: path
+      name: example-customdomain-function
+      namespace: crossplane-system
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: example-customdomain-function
+  namespace: crossplane-system
+stringData:
+  path: /functions/function.zip
+---
+apiVersion: branch.neon.crossplane.io/v1alpha1
+kind: Branch
+metadata:
+  annotations:
+    meta.upbound.io/example-id: branch/v1alpha1/customdomain
+  labels:
+    testing.upbound.io/example-name: branch-v1alpha1-customdomain
+  name: example-customdomain-branch
+spec:
+  forProvider:
+    name: example-customdomain-branch
     projectId: ${data.neon_project_id}
