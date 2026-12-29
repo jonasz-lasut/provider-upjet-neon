@@ -238,6 +238,14 @@
       // We want dedicated PRs for each major bump to Github Actions
       "matchDepTypes": ["action"],
       "pinDigests": true
+    },
+    {
+      // The publish workflow calls this repository's supplychain.yaml at main.
+      // The reference is part of the identity that signs every package, so it
+      // must not be pinned to a commit.
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["jonasz-lasut/provider-upjet-neon"],
+      "enabled": false
     }
   ]
 }
